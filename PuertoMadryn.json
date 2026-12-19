@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:55:54.050Z",
+  "exportedAt": "2026-12-19T12:55:57.711Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -166,34 +166,6 @@
       "Extras": 100
     },
     "activities": [
-      {
-        "id": "act-9",
-        "date": "2026-12-11",
-        "time": "13:30",
-        "category": "Comidas",
-        "title": "Almuerzo y café en Covent Garden",
-        "currency": "GBP",
-        "amount": 31,
-        "exchangeRate": 0.788,
-        "amountUsd": 39.34,
-        "status": "confirmado",
-        "notes": "",
-        "isGlobal": false
-      },
-      {
-        "id": "act-10",
-        "date": "2026-12-11",
-        "time": "17:30",
-        "category": "Actividades",
-        "title": "Crucero al atardecer por el Támesis",
-        "currency": "GBP",
-        "amount": 24,
-        "exchangeRate": 0.788,
-        "amountUsd": 30.46,
-        "status": "estimado",
-        "notes": "Muelle Westminster Pier",
-        "isGlobal": false
-      },
       {
         "id": "act-11",
         "date": "2026-12-12",
