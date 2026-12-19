@@ -1,10 +1,32 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T15:43:00.678Z",
+  "exportedAt": "2026-12-19T15:53:27.189Z",
   "data": {
-    "version": 2,
+    "version": 3,
+    "globalBudget": {
+      "amount": 2200,
+      "currency": "USD"
+    },
     "globalBudgetUsd": 2200,
+    "fxArsType": "oficial",
+    "fx": {
+      "ratesPerUsd": {
+        "ARS": 1650,
+        "EUR": 0.935268,
+        "BRL": 5.670663,
+        "GBP": 0.782579
+      },
+      "fetchedAt": "2026-12-19T15:53:25.080Z",
+      "arsType": "oficial",
+      "sources": {
+        "ARS": "dolarapi:oficial",
+        "EUR": "er-api",
+        "BRL": "er-api",
+        "GBP": "er-api"
+      },
+      "missing": []
+    },
     "tripName": "Puerto Madryn",
     "startDate": "2027-01-12",
     "endDate": "2027-01-21",
@@ -162,11 +184,19 @@
         "title": "Rosario (ROS) - Aeroparque (AEP)",
         "currency": "ARS",
         "amount": 155416.72,
+        "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 93.62,
         "status": "confirmado",
         "notes": "",
-        "isGlobal": true
+        "isGlobal": true,
+        "paidAt": null,
+        "fxAtPaymentUsd": 1660,
+        "lockedUsdAmount": 93.62,
+        "fxAtPaymentArs": 1,
+        "lockedArsAmount": 155416.72,
+        "amountArs": 155416.72,
+        "fxRateSource": "locked"
       },
       {
         "id": "act-mxugu2cs-duei",
@@ -176,11 +206,19 @@
         "title": "Aeroparque (AEP) - Trelew (REL)",
         "currency": "ARS",
         "amount": 155416.72,
+        "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 93.62,
         "status": "confirmado",
         "notes": "",
-        "isGlobal": true
+        "isGlobal": true,
+        "paidAt": null,
+        "fxAtPaymentUsd": 1660,
+        "lockedUsdAmount": 93.62,
+        "fxAtPaymentArs": 1,
+        "lockedArsAmount": 155416.72,
+        "amountArs": 155416.72,
+        "fxRateSource": "locked"
       },
       {
         "id": "act-mxugvvez-9ni3",
@@ -190,11 +228,19 @@
         "title": "Trelew (REL) - Aeroparque (AEP)",
         "currency": "ARS",
         "amount": 155416.73,
+        "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 93.62,
         "status": "confirmado",
         "notes": "",
-        "isGlobal": true
+        "isGlobal": true,
+        "paidAt": null,
+        "fxAtPaymentUsd": 1660,
+        "lockedUsdAmount": 93.62,
+        "fxAtPaymentArs": 1,
+        "lockedArsAmount": 155416.73,
+        "amountArs": 155416.73,
+        "fxRateSource": "locked"
       },
       {
         "id": "act-mxugwmq3-23x2",
@@ -204,11 +250,19 @@
         "title": "Aeroparque (AEP) - Rosario (ROS)",
         "currency": "ARS",
         "amount": 155416.73,
+        "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 93.62,
         "status": "confirmado",
         "notes": "",
-        "isGlobal": true
+        "isGlobal": true,
+        "paidAt": null,
+        "fxAtPaymentUsd": 1660,
+        "lockedUsdAmount": 93.62,
+        "fxAtPaymentArs": 1,
+        "lockedArsAmount": 155416.73,
+        "amountArs": 155416.73,
+        "fxRateSource": "locked"
       },
       {
         "id": "act-mxugxt5u-zqj9",
@@ -218,11 +272,19 @@
         "title": "Trelew - Puerto Madryn",
         "currency": "ARS",
         "amount": 30200,
+        "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 18.19,
         "status": "confirmado",
         "notes": "Se anuncia: Jujuy - San Salvador",
-        "isGlobal": true
+        "isGlobal": true,
+        "paidAt": null,
+        "fxAtPaymentUsd": 1660,
+        "lockedUsdAmount": 18.19,
+        "fxAtPaymentArs": 1,
+        "lockedArsAmount": 30200,
+        "amountArs": 30200,
+        "fxRateSource": "locked"
       },
       {
         "id": "act-mxugyiuy-j6om",
@@ -232,11 +294,19 @@
         "title": "Puerto Madryn - Trelew",
         "currency": "ARS",
         "amount": 30200,
+        "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 18.19,
         "status": "confirmado",
         "notes": "Se anuncia: Comodoro Rivadavia",
-        "isGlobal": true
+        "isGlobal": true,
+        "paidAt": null,
+        "fxAtPaymentUsd": 1660,
+        "lockedUsdAmount": 18.19,
+        "fxAtPaymentArs": 1,
+        "lockedArsAmount": 30200,
+        "amountArs": 30200,
+        "fxRateSource": "locked"
       },
       {
         "id": "act-mxuh2l5t-kjxx",
@@ -246,11 +316,14 @@
         "title": "Kitty",
         "currency": "ARS",
         "amount": 400000,
+        "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 240.96,
         "status": "estimado",
         "notes": "18 visitas - 2 por día.\nMartes 12/01/27 al Miércoles 20/01/27.",
-        "isGlobal": true
+        "isGlobal": true,
+        "amountArs": 400000,
+        "fxRateSource": "manual"
       },
       {
         "id": "act-mxuh7cvr-4124",
@@ -260,11 +333,14 @@
         "title": "Puerto Madryn",
         "currency": "USD",
         "amount": 189.14,
+        "manualRate": null,
         "exchangeRate": 1,
         "amountUsd": 189.14,
         "status": "a_pagar",
         "notes": "Check-in: 11.00 h a 12.00 h.\nDirección: Fournier 1503, 9120 Puerto Madryn.\nCheck-out: 09.30 h - 10.00h (20/01/27).",
-        "isGlobal": true
+        "isGlobal": true,
+        "amountArs": 312081,
+        "fxRateSource": "usd"
       },
       {
         "id": "act-mxuhlvkr-ndy0",
@@ -274,11 +350,14 @@
         "title": "Trelew",
         "currency": "USD",
         "amount": 40.5,
+        "manualRate": null,
         "exchangeRate": 1,
         "amountUsd": 40.5,
         "status": "a_pagar",
         "notes": "Check-in: 16.00 h - 17.00 h.\nDirección: Mathews A. 50, 9100 Trelew, Argentina.\nCheck-out: 11.00 h - 12.00 h (13/01/27).",
-        "isGlobal": true
+        "isGlobal": true,
+        "amountArs": 66825,
+        "fxRateSource": "usd"
       },
       {
         "id": "act-mxuj724w-moyi",
@@ -288,11 +367,19 @@
         "title": "Animal Travel",
         "currency": "ARS",
         "amount": 390000,
+        "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 234.94,
         "status": "confirmado",
         "notes": "Terrestre: \n* Punta Tombo\n* Isla Escondida\n\nNos pasan a buscar.\n\nOficina 6 - Av. Julio Roca 353\nPuerto Madryn.\nTeléfonos:\n* 280 445 8000 (Fijo)\n* 280 477 7019 (Whatsapp)",
-        "isGlobal": false
+        "isGlobal": false,
+        "paidAt": null,
+        "fxAtPaymentUsd": 1660,
+        "lockedUsdAmount": 234.94,
+        "fxAtPaymentArs": 1,
+        "lockedArsAmount": 390000,
+        "amountArs": 390000,
+        "fxRateSource": "locked"
       },
       {
         "id": "act-mxujhr11-9fj6",
@@ -302,11 +389,14 @@
         "title": "Alavista (Regalito)",
         "currency": "ARS",
         "amount": 0,
+        "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 0,
         "status": "estimado",
         "notes": "Navegación:\n* Atardecer en el Golfo\n* Cena\n\nDuración: 2:00 h\nAsistir con DNI.\n\nPunto de encuentro:\nTerminal de cruceros: Muelle L. Piedra Buena, Puerto Madryn.\n\nTeléfono:\n280 419 4259",
-        "isGlobal": false
+        "isGlobal": false,
+        "amountArs": 0,
+        "fxRateSource": "manual"
       },
       {
         "id": "act-mxujl2fg-4wza",
@@ -316,11 +406,14 @@
         "title": "Ualan Tour",
         "currency": "ARS",
         "amount": 400000,
+        "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 240.96,
         "status": "estimado",
         "notes": "Península Valdés.\n\nNos buscan.\n\nDir:\nLugones 41, Local 1, Puerto Madryn.\n\nTeléfonos:\n280 441 7766\n280 468 3147",
-        "isGlobal": false
+        "isGlobal": false,
+        "amountArs": 400000,
+        "fxRateSource": "manual"
       },
       {
         "id": "act-mxujms9f-tjzy",
@@ -330,11 +423,14 @@
         "title": "Alavista (DEFINIR CUÁL)",
         "currency": "ARS",
         "amount": 300000,
+        "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 180.72,
         "status": "estimado",
         "notes": "Delfines (2h) o Explorando el golfo (3h)",
-        "isGlobal": false
+        "isGlobal": false,
+        "amountArs": 300000,
+        "fxRateSource": "manual"
       },
       {
         "id": "act-mxujnyor-epao",
@@ -344,11 +440,14 @@
         "title": "Ualan Tour",
         "currency": "ARS",
         "amount": 300000,
+        "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 180.72,
         "status": "estimado",
         "notes": "Kayak Costero.\n\nDuración: 3 h.\n\nBase:",
-        "isGlobal": false
+        "isGlobal": false,
+        "amountArs": 300000,
+        "fxRateSource": "manual"
       }
     ]
   }
