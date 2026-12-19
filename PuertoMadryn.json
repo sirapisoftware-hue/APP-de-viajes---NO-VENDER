@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:55:30.484Z",
+  "exportedAt": "2026-12-19T12:55:33.033Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -166,20 +166,6 @@
       "Extras": 100
     },
     "activities": [
-      {
-        "id": "act-3",
-        "date": "2026-12-09",
-        "time": "21:15",
-        "category": "Vuelos",
-        "title": "Vuelo ida Buenos Aires → Londres",
-        "currency": "USD",
-        "amount": 445,
-        "exchangeRate": 1,
-        "amountUsd": 445,
-        "status": "confirmado",
-        "notes": "Tarifa emitida · Reserva #BA982K",
-        "isGlobal": false
-      },
       {
         "id": "act-4",
         "date": "2026-12-10",
