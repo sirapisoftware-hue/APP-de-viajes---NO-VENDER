@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViajeControl · Gestión de Presupuesto, Itinerario y Gastos en USD</title>
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ViajeControl" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css?v=9" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar no-print">
+      <div class="topbar-main">
+        <div class="brand-block">
+          <div class="brand-logo" aria-hidden="true">✈</div>
+          <div>
+            <div class="brand-title-row">
+              <h1 id="headerTripTitle">Viaje de Ejemplo</h1>
+              <span id="tripStatusBadge" class="status-pill status-active">En curso</span>
+            </div>
+            <p id="headerTripSubtitle" class="brand-subtitle">Cargando itinerario...</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-primary" id="btnNewActivity">
+            <span>+</span> Nueva Actividad / Reserva
+          </button>
+          <button type="button" class="btn btn-accent" id="btnOpenClosure">
+            <span>📄</span> Cerrar viaje / PDF
+          </button>
+          <div class="divider-v" aria-hidden="true"></div>
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportBackup" title="Sincroniza ahora con GitHub si está vinculado (los cambios también se sincronizan solos), o descarga un .json">
+            💾 Guardar backup
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnImportBackup" title="Cargar backup desde GitHub o archivo .json">
+            📂 Cargar backup
+          </button>
+          <span id="cloudSyncBadge" class="status-pill status-active cloud-sync-badge hidden" role="button" tabindex="0" title="Base de datos vinculada a GitHub. Tocá para sincronizar ahora.">☁️ GitHub</span>
+          <div class="divider-v" aria-hidden="true"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnRestoreDemo" title="Volver a cargar los datos de ejemplo">
+            ↺ Restaurar prueba
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm text-danger" id="btnResetEmpty" title="Limpiar todo y empezar un viaje nuevo">
+            ✕ Desde cero
+          </button>
+        </div>
+      </div>
+
+      <!-- GLOBAL KPI STRIP -->
+      <section class="kpi-strip" aria-label="Resumen financiero del viaje">
+        <article class="kpi-card">
+          <div class="kpi-label-row">
+            <span class="kpi-label">Presupuesto del viaje</span>
+            <button type="button" class="btn btn-xs btn-outline" id="btnEditGlobalBudget" title="Modificar el presupuesto global del viaje">✏️ Modificar</button>
+          </div>
+          <div class="kpi-value" id="kpiTotalBudget">USD 0.00</div>
+          <div class="kpi-meta" id="kpiBudgetMeta">0 días · Base USD 0.00/día</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label-row">
+            <span class="kpi-label" id="kpiSpentTitle">Gastado / Comprometido</span>
+          </div>
+          <div class="kpi-value" id="kpiTotalSpent">USD 0.00</div>
+          <div class="kpi-meta split-meta">
+            <span class="badge-inline badge-confirmed" id="kpiConfirmedMeta">Confirmado: USD 0</span>
+            <span class="badge-inline badge-pending" id="kpiPendingMeta">A pagar: USD 0</span>
+            <span class="badge-inline badge-estimated" id="kpiEstimatedSpentMeta">Estimado: USD 0</span>
+          </div>
+        </article>
+
+        <article class="kpi-card" id="kpiBalanceCard">
+          <div class="kpi-label">Saldo restante y desvío</div>
+          <div class="kpi-value" id="kpiRemainingTrip">USD 0.00</div>
+          <div class="kpi-meta" id="kpiAccumulatedSavings">Ahorro acumulado: USD 0.00</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Actividades estimadas</div>
+          <div class="kpi-value" id="kpiEstimatedActivities">USD 0.00</div>
+          <div class="kpi-meta" id="kpiEstimatedMeta">Incluidas en el gasto</div>
+        </article>
+      </section>
+
+      <!-- BUDGET RECOMMENDATION BANNER -->
+      <div id="budgetAdvisorBanner" class="advisor-banner hidden" role="status">
+        <div class="advisor-content">
+          <span class="advisor-icon" id="advisorIcon">💡</span>
+          <div>
+            <strong id="advisorTitle">Análisis de presupuesto</strong>
+            <p id="advisorText"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="main-nav" aria-label="Secciones principales">
+        <button type="button" class="nav-tab active" data-tab="resumen">
+          📊 Resumen y Días
+        </button>
+        <button type="button" class="nav-tab" data-tab="calendario">
+          🗓️ Calendario Semanal
+        </button>
+        <button type="button" class="nav-tab" data-tab="actividades">
+          📋 Actividades y Reservas
+        </button>
+        <button type="button" class="nav-tab" data-tab="cotizaciones">
+          💱 Cotizaciones del Día
+        </button>
+        <button type="button" class="nav-tab" data-tab="config">
+          ⚙️ Itinerario y Presupuesto
+        </button>
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content no-print">
+      <!-- TAB 1: RESUMEN Y DÍAS -->
+      <section id="tab-resumen" class="tab-panel active">
+        <div class="grid-2col-asym">
+          <!-- Category Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Desglose por Categoría (USD)</h2>
+                <p class="card-subtitle">Distribución entre montos confirmados y pendientes a pagar</p>
+              </div>
+              <span class="pill-note">7 categorías</span>
+            </div>
+            <div id="categoryBreakdownList" class="category-list"></div>
+          </div>
+
+          <!-- Confirmado vs A pagar + Monedas -->
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Confirmado vs. A pagar</h2>
+                  <p class="card-subtitle">Impacto efectivo vs. compromisos pendientes</p>
+                </div>
+              </div>
+              <div id="statusSummaryBox" class="status-summary-box"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Gastos por Moneda de Origen</h2>
+                  <p class="card-subtitle">Original + equivalente convertido en USD</p>
+                </div>
+              </div>
+              <div id="currencySummaryBox" class="currency-summary-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Budget Tracker -->
+        <div class="card mt-lg">
+          <div class="card-header wrap-header">
+            <div>
+              <h2>Control Diario de Presupuesto y Saldo (A favor / En contra)</h2>
+              <p class="card-subtitle">Seguimiento día por día: presupuesto asignado, gasto real en USD, ahorro o desvío diario y saldo acumulado</p>
+            </div>
+            <div class="header-filters" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-outline" id="btnQuickEditDays">🗓️ Editar cantidad de días</button>
+              <select id="resumenDayFilter" class="input-sm" aria-label="Filtrar días">
+                <option value="all">Todos los días del viaje</option>
+                <option value="with-activity">Solo días con gastos o actividades</option>
+                <option value="over">Solo días con saldo en contra</option>
+                <option value="under">Solo días con saldo a favor</option>
+              </select>
+            </div>
+          </div>
+          <div id="dailySummaryCards" class="daily-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CALENDARIO DE ACTIVIDADES -->
+      <section id="tab-calendario" class="tab-panel">
+        <div class="card">
+          <div class="calendar-toolbar">
+            <div>
+              <h2>Calendario de Actividades y Costos</h2>
+              <p class="card-subtitle">Alterná entre vista diaria, semanal o mensual. Confirmá pagos reales cuando se realicen para descontarlos del presupuesto.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="view-switcher" role="group" aria-label="Vista del calendario">
+                <button type="button" class="view-btn" data-cal-view="day">Diaria</button>
+                <button type="button" class="view-btn active" data-cal-view="week">Semanal</button>
+                <button type="button" class="view-btn" data-cal-view="month">Mensual</button>
+              </div>
+              <div class="week-nav">
+                <button type="button" class="btn btn-outline btn-sm" id="btnPrevWeek">◀ Anterior</button>
+                <div id="weekRangeLabel" class="week-label">Semana 1</div>
+                <button type="button" class="btn btn-outline btn-sm" id="btnNextWeek">Siguiente ▶</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="weekSummaryBar" class="week-summary-bar"></div>
+          <div id="weeklyCalendarGrid" class="weekly-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ACTIVIDADES Y RESERVAS -->
+      <section id="tab-actividades" class="tab-panel">
+        <div class="card">
+          <div class="card-header wrap-header">
+            <div>
+              <h2>Registro Completo de Actividades y Reservas</h2>
+              <p class="card-subtitle">Cargá reservas o actividades con su cotización, confirmá el pago real cuando lo hagas, editá montos o reemplazá tarifas si hay cambios.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNewActivityTable">+ Nueva actividad / reserva</button>
+          </div>
+
+          <div class="filters-bar">
+            <input type="search" id="filterSearch" class="input" placeholder="Buscar por actividad, reserva o nota..." />
+            <select id="filterCategory" class="input">
+              <option value="all">Todas las categorías</option>
+            </select>
+            <select id="filterStatus" class="input">
+              <option value="all">Todos los estados</option>
+              <option value="confirmado">Confirmado (pagado)</option>
+              <option value="a_pagar">A pagar (reserva)</option>
+              <option value="estimado">Estimado (planificado)</option>
+              <option value="suspendido">Suspendido / cancelado</option>
+            </select>
+            <select id="filterCurrency" class="input">
+              <option value="all">Todas las monedas</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+              <option value="ARS">ARS</option>
+            </select>
+            <select id="filterDay" class="input">
+              <option value="all">Todos los días</option>
+            </select>
+          </div>
+
+          <div id="activitiesFilterSummary" class="filter-summary-strip"></div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Fecha / Hora</th>
+                  <th>Actividad / Reserva</th>
+                  <th>Categoría</th>
+                  <th>Estado</th>
+                  <th class="num">Monto original</th>
+                  <th class="num">Cotización</th>
+                  <th class="num">Total USD</th>
+                  <th class="global-col">Global</th>
+                  <th class="actions-col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="activitiesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: COTIZACIONES DEL DÍA -->
+      <section id="tab-cotizaciones" class="tab-panel">
+        <div class="grid-2col-asym">
+          <div class="card">
+            <div class="card-header wrap-header">
+              <div>
+                <h2>Cotizaciones del Día (Base 1 USD)</h2>
+                <p class="card-subtitle">Definí cuántas unidades de ARS, EUR o GBP equivalen a 1 USD para cada fecha.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btnNewRate">+ Cargar cotización</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Moneda</th>
+                    <th class="num">1 USD equivale a</th>
+                    <th class="num">Valor inverso</th>
+                    <th class="num">Registros</th>
+                    <th class="actions-col">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="ratesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Conversor Rápido a USD</h2>
+                <p class="card-subtitle">Probá al instante la conversión con la cotización del día</p>
+              </div>
+            </div>
+            <div class="converter-box">
+              <div class="form-group">
+                <label for="convDate">Fecha de referencia</label>
+                <input type="date" id="convDate" class="input" />
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="convCurrency">Moneda</label>
+                  <select id="convCurrency" class="input">
+                    <option value="ARS">ARS (Pesos argentinos)</option>
+                    <option value="EUR">EUR (Euros)</option>
+                    <option value="GBP">GBP (Libras esterlinas)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="convAmount">Monto en moneda origen</label>
+                  <input type="number" id="convAmount" class="input" step="0.01" min="0" value="100" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="convRate" id="convRateLabel">Cotización (1 USD = ?)</label>
+                <input type="number" id="convRate" class="input" step="0.0001" min="0.0001" />
+                <small class="help-text">Fórmula aplicada: Monto origen ÷ Cotización = USD</small>
+              </div>
+              <div class="converter-result" id="convResultBox">
+                USD 0.00
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CONFIGURACIÓN E ITINERARIO -->
+      <section id="tab-config" class="tab-panel">
+        <div class="grid-2col-asym">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Configuración General del Viaje</h2>
+                <p class="card-subtitle">Definí fechas, destino y presupuesto base en USD</p>
+              </div>
+            </div>
+            <form id="tripConfigForm" class="form-stack">
+              <div class="form-group">
+                <label for="cfgTripName">Nombre del viaje</label>
+                <input type="text" id="cfgTripName" class="input" required placeholder="Ej: Europa Invierno 2026" />
+              </div>
+              <div class="form-row-3">
+                <div class="form-group">
+                  <label for="cfgStartDate">Fecha de inicio</label>
+                  <input type="date" id="cfgStartDate" class="input" required />
+                </div>
+                <div class="form-group">
+                  <label for="cfgDayCount">Cantidad de días</label>
+                  <input type="number" id="cfgDayCount" class="input" min="1" max="365" required />
+                </div>
+                <div class="form-group">
+                  <label for="cfgEndDate">Fecha de fin</label>
+                  <input type="date" id="cfgEndDate" class="input" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="cfgBudgetMode">Modo de carga de presupuesto</label>
+                  <select id="cfgBudgetMode" class="input">
+                    <option value="daily">Definir presupuesto diario (USD/día)</option>
+                    <option value="total">Definir presupuesto total del viaje (USD)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="cfgBudgetValue" id="cfgBudgetValueLabel">Presupuesto diario base (USD)</label>
+                  <input type="number" id="cfgBudgetValue" class="input" step="0.01" min="0" required />
+                </div>
+              </div>
+              <div class="form-group hidden">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="cfgResetDailyBudgets" />
+                  <span>Aplicar el nuevo presupuesto diario base a todos los días del itinerario (sobreescribe ajustes manuales por día)</span>
+                </label>
+              </div>
+              <div class="form-actions-end">
+                <button type="submit" class="btn btn-primary">Guardar configuración e itinerario</button>
+              </div>
+            </form>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+
+            <div class="card-header" style="margin-bottom:10px;">
+              <div>
+                <h2>Presupuesto por Categoría (USD)</h2>
+                <p class="card-subtitle">Asigná un monto a cada categoría para comparar si ahorraste o gastaste de más</p>
+              </div>
+              <span class="pill-note num" id="cfgCategoryTotalBadge">Total: USD 0.00</span>
+            </div>
+            <form id="categoryBudgetsForm" class="form-stack">
+              <div id="categoryBudgetsInputs" class="form-stack" style="gap:8px;"></div>
+              <div class="form-actions-end">
+                <button type="submit" class="btn btn-secondary btn-sm">Guardar presupuesto por categoría</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header wrap-header">
+              <div>
+                <h2>Días del Itinerario y Presupuesto por Día</h2>
+                <p class="card-subtitle">Personalizá destino, notas, presupuesto por día o agregá/quitá días</p>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="btn btn-xs btn-outline" id="btnRemoveDay">− 1 día</button>
+                <button type="button" class="btn btn-xs btn-primary" id="btnAddDay">+ 1 día</button>
+              </div>
+            </div>
+            <div id="itineraryConfigList" class="itinerary-config-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PRINTABLE REPORT CONTAINER (visible only when printing) -->
+    <section id="printReportContainer" class="print-only" aria-hidden="true"></section>
+  </div>
+
+  <!-- MODAL: ACTIVIDAD / RESERVA (Único flujo unificado) -->
+  <div id="activityModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="activityModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="activityModalTitle">Nueva Actividad o Reserva</h3>
+        <button type="button" class="btn-close" data-close-modal="activityModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="activityForm" class="modal-body form-stack">
+        <input type="hidden" id="actId" />
+        <input type="hidden" id="actMode" value="create" />
+
+        <div id="replaceBanner" class="info-banner hidden"></div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="actCategory">Categoría *</label>
+            <select id="actCategory" class="input" required></select>
+          </div>
+          <div class="form-group">
+            <label for="actStatus">Estado *</label>
+            <select id="actStatus" class="input" required>
+              <option value="a_pagar">A pagar (reserva con cotización)</option>
+              <option value="estimado">Estimado (planificado en calendario)</option>
+              <option value="suspendido">Suspendido / cancelado (no cuenta como gasto)</option>
+              <option value="confirmado">Confirmado (pago ya realizado)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="actTitle">Nombre de la actividad o reserva *</label>
+          <input type="text" id="actTitle" class="input" required placeholder="Ej: Hotel Kensington, Vuelo ida, Museo del Louvre..." />
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="actDate">Fecha *</label>
+            <input type="date" id="actDate" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="actTime">Horario (calendario)</label>
+            <input type="time" id="actTime" class="input" />
+          </div>
+          <div class="form-group">
+            <label for="actCurrency">Moneda de origen *</label>
+            <select id="actCurrency" class="input" required>
+              <option value="USD">USD · Dólar</option>
+              <option value="ARS">ARS · Peso arg.</option>
+              <option value="GBP">GBP · Libra</option>
+              <option value="EUR">EUR · Euro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="actAmount" id="actAmountLabel">Monto en USD *</label>
+            <input type="number" id="actAmount" class="input" step="0.01" min="0" required placeholder="0.00" />
+          </div>
+          <div class="form-group hidden" id="actRateGroup">
+            <label for="actRate" id="actRateLabel">Cotización del día (1 USD = ?)</label>
+            <input type="number" id="actRate" class="input" step="0.0001" min="0.0001" placeholder="Ej: 1180" />
+            <small class="help-text" id="actRateHint"></small>
+          </div>
+        </div>
+
+        <div id="actConversionPreview" class="conversion-preview hidden">
+          <div>
+            <span>Equivalente convertido en USD: </span>
+            <strong id="actUsdPreview">USD 0.00</strong>
+          </div>
+          <label class="checkbox-label mt-xs">
+            <input type="checkbox" id="actSaveRate" checked />
+            <span>Guardar esta cotización para la fecha y moneda seleccionadas</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label global-toggle">
+            <input type="checkbox" id="actIsGlobal" />
+            <span><strong>Considerar global</strong> · se descuenta del monto global del viaje y no cuenta en el gasto del día (ideal para vuelos, seguros o alojamientos largos)</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="actNotes">Notas / Proveedor / Reserva (opcional)</label>
+          <textarea id="actNotes" class="input" rows="2" placeholder="Código de reserva, punto de encuentro, condiciones..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="activityModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="actSubmitBtn">Guardar actividad</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAR PAGO / GASTO DE ACTIVIDAD -->
+  <div id="confirmActivityModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmActTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="confirmActTitle">Confirmar Pago y Monto Real</h3>
+        <button type="button" class="btn-close" data-close-modal="confirmActivityModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="confirmActivityForm" class="modal-body form-stack">
+        <input type="hidden" id="confActId" />
+        <div id="confActSummary" class="info-banner"></div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="confDate">Fecha del pago *</label>
+            <input type="date" id="confDate" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="confTime">Horario (calendario)</label>
+            <input type="time" id="confTime" class="input" />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="confCurrency">Moneda del pago *</label>
+            <select id="confCurrency" class="input" required>
+              <option value="USD">USD</option>
+              <option value="ARS">ARS</option>
+              <option value="GBP">GBP</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="confAmount">Monto real pagado *</label>
+            <input type="number" id="confAmount" class="input" step="0.01" min="0.01" required />
+          </div>
+          <div class="form-group hidden" id="confRateGroup">
+            <label for="confRate" id="confRateLabel">Cotización del día</label>
+            <input type="number" id="confRate" class="input" step="0.0001" min="0.0001" />
+          </div>
+        </div>
+
+        <div id="confConversionPreview" class="conversion-preview">
+          <div>
+            <span>Monto confirmado a descontar: </span>
+            <strong id="confUsdPreview">USD 0.00</strong>
+          </div>
+          <label class="checkbox-label mt-xs hidden" id="confSaveRateRow">
+            <input type="checkbox" id="confSaveRate" checked />
+            <span>Actualizar cotización del día para esta fecha</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="confNotes">Notas / Comprobante (podés editar si hubo cambios)</label>
+          <textarea id="confNotes" class="input" rows="2" placeholder="Ej: Tarifa final ajustada en mostrador..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="confirmActivityModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">✓ Confirmar pago</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: COTIZACIÓN DEL DÍA -->
+  <div id="rateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rateModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="rateModalTitle">Cargar Cotización del Día</h3>
+        <button type="button" class="btn-close" data-close-modal="rateModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="rateForm" class="modal-body form-stack">
+        <input type="hidden" id="rateEditKey" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="rateDate">Fecha *</label>
+            <input type="date" id="rateDate" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="rateCurrency">Moneda *</label>
+            <select id="rateCurrency" class="input" required>
+              <option value="ARS">ARS (Peso argentino)</option>
+              <option value="EUR">EUR (Euro)</option>
+              <option value="GBP">GBP (Libra esterlina)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="rateValue" id="rateValueLabel">¿Cuántos ARS equivalen a 1 USD? *</label>
+          <input type="number" id="rateValue" class="input" step="0.0001" min="0.0001" required />
+          <small class="help-text" id="rateInverseHint">Equivalencia: —</small>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="rateRecalculate" />
+            <span>Actualizar también los gastos/actividades ya cargados en esa fecha y moneda</span>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="rateModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar cotización</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR DÍA DEL ITINERARIO -->
+  <div id="dayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="dayModalTitle">Editar Día del Itinerario</h3>
+        <button type="button" class="btn-close" data-close-modal="dayModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="dayForm" class="modal-body form-stack">
+        <input type="hidden" id="dayEditDate" />
+        <div class="form-group">
+          <label for="dayCity">Destino / Ciudad</label>
+          <input type="text" id="dayCity" class="input" placeholder="Ej: Londres, París, Traslado..." />
+        </div>
+        <div id="dayBudgetInfo" class="day-budget-info"></div>
+        <div class="form-group">
+          <label for="dayNotesInput">Notas del día</label>
+          <textarea id="dayNotesInput" class="input" rows="2" placeholder="Recordatorios, vuelos, check-in..."></textarea>
+        </div>
+        <div class="day-modal-activities-section">
+          <div class="day-modal-activities-head">
+            <strong>Actividades y horarios del día</strong>
+            <button type="button" class="btn btn-xs btn-primary" id="btnDayModalAddActivity">+ Actividad</button>
+          </div>
+          <div id="dayModalActivitiesList" class="itinerary-acts-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="dayModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar día</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CIERRE DEL VIAJE Y EXPORTACIÓN PDF -->
+  <div id="closureModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="closureModalTitle">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <div>
+          <h3 id="closureModalTitle">Cierre del Viaje y Resumen Final</h3>
+          <p class="card-subtitle">Verificá todos los totales en USD, el desglose Confirmado vs. A pagar y descargá el reporte en PDF.</p>
+        </div>
+        <button type="button" class="btn-close" data-close-modal="closureModal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="closurePreviewContent" class="closure-preview"></div>
+      </div>
+      <div class="modal-footer closure-footer">
+        <div class="closure-footer-left">
+          <button type="button" class="btn btn-outline" id="btnToggleTripClosed">
+            🔒 Marcar viaje como cerrado
+          </button>
+        </div>
+        <div class="closure-footer-right">
+          <button type="button" class="btn btn-secondary" id="btnPrintPdf">
+            🖨️ Imprimir / Guardar PDF
+          </button>
+          <button type="button" class="btn btn-accent" id="btnDownloadPdf">
+            ⬇ Descargar PDF (.pdf)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CARGAR / RESTAURAR BACKUP -->
+  <div id="backupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="backupModalTitle">Cargar Backup de Base de Datos</h3>
+          <p class="card-subtitle">Restaurá un archivo .json guardado en este u otro dispositivo.</p>
+        </div>
+        <button type="button" class="btn-close" data-close-modal="backupModal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body form-stack">
+        <div class="cloud-sync-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong>☁️ Base de datos en GitHub (Sincronizada)</strong>
+            <button type="button" class="btn btn-xs btn-danger-soft hidden" id="btnDisconnectCloud">🔌 Desvincular</button>
+          </div>
+          <div class="form-stack" style="gap:8px;">
+            <div class="form-group">
+              <label for="cloudGithubUrl">URL del archivo JSON en GitHub</label>
+              <input type="url" id="cloudGithubUrl" class="input" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://github.com/HermanBoldt/App-Viajes/blob/main/viaje-db.json" />
+            </div>
+            <div class="form-group">
+              <label for="cloudGithubToken">Token personal de GitHub (necesario para guardar cambios)</label>
+              <input type="password" id="cloudGithubToken" class="input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_... o ghp_..." />
+              <small class="help-text">Se guarda solo en este dispositivo. Si ya vinculaste esta URL, al pulsar <strong>💾 Guardar backup</strong> se actualizará directo en GitHub.</small>
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-sm btn-primary" id="btnLoadFromGithub">☁️ Cargar y vincular desde GitHub</button>
+            </div>
+            <div id="cloudStatusBox" class="cloud-status hidden" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="backup-dropzone">
+          <label for="backupFileInput" style="font-weight:700;display:block;margin-bottom:6px;">
+            O seleccioná un archivo de respaldo local (.json)
+          </label>
+          <input type="file" id="backupFileInput" class="input" accept=".json,application/json" />
+        </div>
+
+        <details class="backup-paste-details">
+          <summary>O pegá el texto del respaldo (útil si lo pasaste por WhatsApp/mail)</summary>
+          <div class="form-stack mt-sm">
+            <textarea id="backupPasteInput" class="input" rows="3" placeholder="Pegá aquí el contenido JSON del respaldo..."></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+              <button type="button" class="btn btn-xs btn-outline" id="btnCopyBackupText">📋 Copiar respaldo actual como texto</button>
+              <button type="button" class="btn btn-xs btn-secondary" id="btnParseBackupText">Analizar texto pegado</button>
+            </div>
+          </div>
+        </details>
+
+        <div id="backupErrorBox" class="backup-error-box hidden"></div>
+        <div id="backupPreviewBox" class="backup-preview-card hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="backupModal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmRestoreBackup" disabled>✓ Restaurar datos del backup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MODIFICAR PRESUPUESTO GLOBAL -->
+  <div id="globalBudgetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="globalBudgetModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3 id="globalBudgetModalTitle">Modificar presupuesto global</h3>
+          <p class="card-subtitle">El presupuesto de cada día se recalcula solo a partir de este monto.</p>
+        </div>
+        <button type="button" class="btn-close" data-close-modal="globalBudgetModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="globalBudgetForm" class="modal-body form-stack">
+        <div class="form-group">
+          <label for="gbMode">¿Cómo lo querés definir?</label>
+          <select id="gbMode" class="input">
+            <option value="total">Monto total del viaje</option>
+            <option value="daily">Monto por día × cantidad de días</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="gbValue" id="gbValueLabel">Presupuesto total del viaje (USD) *</label>
+          <input type="number" id="gbValue" class="input" step="0.01" min="0" inputmode="decimal" required />
+        </div>
+        <div id="gbPreview" class="day-budget-info"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="globalBudgetModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar presupuesto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMACIÓN GENÉRICA -->
+  <div id="confirmDialogModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmDialogTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="confirmDialogTitle">Confirmar acción</h3>
+        <button type="button" class="btn-close" data-close-modal="confirmDialogModal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmDialogMessage"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="confirmDialogModal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="confirmDialogOk">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
+
+  <script src="seed.js?v=9"></script>
+  <script src="budget.js?v=9"></script>
+  <script src="pdf-export.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+</body>
+</html>

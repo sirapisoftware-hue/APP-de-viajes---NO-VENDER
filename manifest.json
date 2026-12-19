@@ -1,0 +1,20 @@
+{
+  "name": "ViajeControl · Presupuesto e Itinerario",
+  "short_name": "ViajeControl",
+  "description": "Gestión de presupuesto diario en USD, cotizaciones, calendario de actividades y cierre de viaje en PDF.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6fa",
+  "theme_color": "#1e3a8a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
