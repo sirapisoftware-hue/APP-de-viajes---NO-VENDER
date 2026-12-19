@@ -1,4 +1,4 @@
-const CACHE_NAME = 'viajecontrol-v11';
+const CACHE_NAME = 'viajecontrol-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -34,9 +34,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first para que las actualizaciones en GitHub Pages lleguen al iPhone automáticamente, con caché para modo offline
+  // Network-first para que las actualizaciones en GitHub Pages lleguen al iPhone automáticamente, con caché para modo offline.
+  // cache: 'no-cache' obliga a preguntarle al servidor si hay una versión nueva (si no cambió, responde
+  // "sin cambios" y no se descarga de nuevo), así no queda una página vieja guardada por el navegador.
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request.url, { cache: 'no-cache', credentials: 'same-origin' })
       .then((response) => {
         if (response && response.status === 200) {
           const copy = response.clone();
