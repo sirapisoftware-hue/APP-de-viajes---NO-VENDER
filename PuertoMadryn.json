@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:47:48.426Z",
+  "exportedAt": "2026-12-19T12:55:30.484Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -167,32 +167,6 @@
     },
     "activities": [
       {
-        "id": "act-1",
-        "date": "2026-12-09",
-        "time": "15:30",
-        "category": "Traslados en bus",
-        "title": "Tienda León bus a Ezeiza",
-        "currency": "ARS",
-        "amount": 29500,
-        "exchangeRate": 1180,
-        "amountUsd": 25,
-        "status": "confirmado",
-        "notes": "Pagado en pesos argentinos por web"
-      },
-      {
-        "id": "act-2",
-        "date": "2026-12-09",
-        "time": "18:00",
-        "category": "Comidas",
-        "title": "Almuerzo/cena previa al embarque en Ezeiza",
-        "currency": "ARS",
-        "amount": 42480,
-        "exchangeRate": 1180,
-        "amountUsd": 36,
-        "status": "confirmado",
-        "notes": "Café y sándwiches"
-      },
-      {
         "id": "act-3",
         "date": "2026-12-09",
         "time": "21:15",
@@ -203,7 +177,8 @@
         "exchangeRate": 1,
         "amountUsd": 445,
         "status": "confirmado",
-        "notes": "Tarifa emitida · Reserva #BA982K"
+        "notes": "Tarifa emitida · Reserva #BA982K",
+        "isGlobal": false
       },
       {
         "id": "act-4",
@@ -216,7 +191,8 @@
         "exchangeRate": 0.785,
         "amountUsd": 31.85,
         "status": "confirmado",
-        "notes": "Ticket anticipado"
+        "notes": "Ticket anticipado",
+        "isGlobal": false
       },
       {
         "id": "act-5",
@@ -229,7 +205,8 @@
         "exchangeRate": 0.785,
         "amountUsd": 369.43,
         "status": "a_pagar",
-        "notes": "Reserva a pagar en mostrador · Podés confirmar o reemplazar tarifa"
+        "notes": "Reserva a pagar en mostrador · Podés confirmar o reemplazar tarifa",
+        "isGlobal": false
       },
       {
         "id": "act-6",
@@ -242,7 +219,8 @@
         "exchangeRate": 0.785,
         "amountUsd": 22.93,
         "status": "estimado",
-        "notes": "Punto de encuentro: Big Ben"
+        "notes": "Punto de encuentro: Big Ben",
+        "isGlobal": false
       },
       {
         "id": "act-7",
@@ -255,7 +233,8 @@
         "exchangeRate": 0.785,
         "amountUsd": 35.67,
         "status": "confirmado",
-        "notes": "Fish & chips + bebida"
+        "notes": "Fish & chips + bebida",
+        "isGlobal": false
       },
       {
         "id": "act-8",
@@ -268,7 +247,8 @@
         "exchangeRate": 0.788,
         "amountUsd": 44.16,
         "status": "confirmado",
-        "notes": "Confirmada (estimado previo GBP 36.00)"
+        "notes": "Confirmada (estimado previo GBP 36.00)",
+        "isGlobal": false
       },
       {
         "id": "act-9",
@@ -281,7 +261,8 @@
         "exchangeRate": 0.788,
         "amountUsd": 39.34,
         "status": "confirmado",
-        "notes": ""
+        "notes": "",
+        "isGlobal": false
       },
       {
         "id": "act-10",
@@ -294,7 +275,8 @@
         "exchangeRate": 0.788,
         "amountUsd": 30.46,
         "status": "estimado",
-        "notes": "Muelle Westminster Pier"
+        "notes": "Muelle Westminster Pier",
+        "isGlobal": false
       },
       {
         "id": "act-11",
@@ -307,7 +289,8 @@
         "exchangeRate": 0.792,
         "amountUsd": 13.89,
         "status": "confirmado",
-        "notes": ""
+        "notes": "",
+        "isGlobal": false
       },
       {
         "id": "act-12",
@@ -320,7 +303,8 @@
         "exchangeRate": 0.792,
         "amountUsd": 32.83,
         "status": "confirmado",
-        "notes": ""
+        "notes": "",
+        "isGlobal": false
       },
       {
         "id": "act-13",
@@ -333,7 +317,8 @@
         "exchangeRate": 0.792,
         "amountUsd": 82.07,
         "status": "estimado",
-        "notes": "Buscar entradas descuento TKTS"
+        "notes": "Buscar entradas descuento TKTS",
+        "isGlobal": false
       },
       {
         "id": "act-14",
@@ -346,7 +331,8 @@
         "exchangeRate": 0.925,
         "amountUsd": 99.46,
         "status": "confirmado",
-        "notes": "Asiento estándar coche 7"
+        "notes": "Asiento estándar coche 7",
+        "isGlobal": false
       },
       {
         "id": "act-15",
@@ -359,7 +345,8 @@
         "exchangeRate": 0.925,
         "amountUsd": 389.19,
         "status": "a_pagar",
-        "notes": "Cancelación gratis hasta 11 Dic · A pagar en check-in"
+        "notes": "Cancelación gratis hasta 11 Dic · A pagar en check-in",
+        "isGlobal": false
       },
       {
         "id": "act-16",
@@ -372,7 +359,8 @@
         "exchangeRate": 0.922,
         "amountUsd": 23.86,
         "status": "estimado",
-        "notes": "Reserva horaria mañana"
+        "notes": "Reserva horaria mañana",
+        "isGlobal": false
       },
       {
         "id": "act-17",
@@ -385,7 +373,8 @@
         "exchangeRate": 0.922,
         "amountUsd": 41.21,
         "status": "confirmado",
-        "notes": ""
+        "notes": "",
+        "isGlobal": false
       },
       {
         "id": "act-18",
@@ -398,7 +387,8 @@
         "exchangeRate": 0.92,
         "amountUsd": 10.87,
         "status": "estimado",
-        "notes": ""
+        "notes": "",
+        "isGlobal": false
       },
       {
         "id": "act-19",
@@ -411,7 +401,8 @@
         "exchangeRate": 0.92,
         "amountUsd": 34.78,
         "status": "estimado",
-        "notes": "Pasaporte completo"
+        "notes": "Pasaporte completo",
+        "isGlobal": false
       },
       {
         "id": "act-20",
@@ -424,7 +415,8 @@
         "exchangeRate": 0.92,
         "amountUsd": 38.04,
         "status": "estimado",
-        "notes": "Horario nocturno iluminado"
+        "notes": "Horario nocturno iluminado",
+        "isGlobal": false
       },
       {
         "id": "act-21",
@@ -437,7 +429,8 @@
         "exchangeRate": 0.92,
         "amountUsd": 59.78,
         "status": "estimado",
-        "notes": "Menú degustación"
+        "notes": "Menú degustación",
+        "isGlobal": false
       },
       {
         "id": "act-22",
@@ -450,7 +443,8 @@
         "exchangeRate": 0.92,
         "amountUsd": 18.04,
         "status": "estimado",
-        "notes": "Sale desde Ópera"
+        "notes": "Sale desde Ópera",
+        "isGlobal": false
       },
       {
         "id": "act-23",
@@ -463,7 +457,8 @@
         "exchangeRate": 1,
         "amountUsd": 390,
         "status": "a_pagar",
-        "notes": "Reserva bloqueada · Confirmar pago o reemplazar si baja"
+        "notes": "Reserva bloqueada · Confirmar pago o reemplazar si baja",
+        "isGlobal": false
       }
     ]
   }
