@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T13:40:55.032Z",
+  "exportedAt": "2026-12-19T13:41:31.248Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -118,6 +118,20 @@
         "time": "09:00",
         "category": "Vuelos",
         "title": "Rosario (ROS) - Aeroparque (AEP)",
+        "currency": "ARS",
+        "amount": 0,
+        "exchangeRate": 1660,
+        "amountUsd": 0,
+        "status": "confirmado",
+        "notes": "",
+        "isGlobal": true
+      },
+      {
+        "id": "act-mxugu2cs-duei",
+        "date": "2027-01-12",
+        "time": "13:45",
+        "category": "Vuelos",
+        "title": "Aeroparque (AEP) - Rosario (ROS)",
         "currency": "ARS",
         "amount": 0,
         "exchangeRate": 1660,
