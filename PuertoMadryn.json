@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T15:37:27.732Z",
+  "exportedAt": "2026-12-19T15:42:43.593Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -315,9 +315,9 @@
         "category": "Actividades",
         "title": "Ualan Tour",
         "currency": "ARS",
-        "amount": 0,
+        "amount": 400000,
         "exchangeRate": 1660,
-        "amountUsd": 0,
+        "amountUsd": 240.96,
         "status": "estimado",
         "notes": "Península Valdés.\n\nNos buscan.\n\nDir:\nLugones 41, Local 1, Puerto Madryn.\n\nTeléfonos:\n280 441 7766\n280 468 3147",
         "isGlobal": false
