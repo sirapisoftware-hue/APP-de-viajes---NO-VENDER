@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T13:51:51.559Z",
+  "exportedAt": "2026-12-19T14:03:08.832Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -240,6 +240,20 @@
         "amountUsd": 189.14,
         "status": "a_pagar",
         "notes": "",
+        "isGlobal": true
+      },
+      {
+        "id": "act-mxuhlvkr-ndy0",
+        "date": "2027-01-12",
+        "time": "11:30",
+        "category": "Hotel",
+        "title": "Trelew",
+        "currency": "USD",
+        "amount": 40.5,
+        "exchangeRate": 1,
+        "amountUsd": 40.5,
+        "status": "a_pagar",
+        "notes": "Check-in: 16.00 h - 17.00 h.\nDirección: Mathews A. 50, 9100 Trelew, Argentina.\nCheck-out: 11.00 h - 12.00 h (13/01/27).",
         "isGlobal": true
       }
     ]
