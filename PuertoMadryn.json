@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:56:08.257Z",
+  "exportedAt": "2026-12-19T12:56:12.144Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -166,34 +166,6 @@
       "Extras": 100
     },
     "activities": [
-      {
-        "id": "act-17",
-        "date": "2026-12-14",
-        "time": "13:15",
-        "category": "Comidas",
-        "title": "Desayuno y bistró cerca del Louvre",
-        "currency": "EUR",
-        "amount": 38,
-        "exchangeRate": 0.922,
-        "amountUsd": 41.21,
-        "status": "confirmado",
-        "notes": "",
-        "isGlobal": false
-      },
-      {
-        "id": "act-18",
-        "date": "2026-12-15",
-        "time": "09:00",
-        "category": "Traslados en tren",
-        "title": "Tren RER C ida y vuelta a Versalles",
-        "currency": "EUR",
-        "amount": 10,
-        "exchangeRate": 0.92,
-        "amountUsd": 10.87,
-        "status": "estimado",
-        "notes": "",
-        "isGlobal": false
-      },
       {
         "id": "act-19",
         "date": "2026-12-15",
