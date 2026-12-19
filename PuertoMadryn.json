@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:57:51.584Z",
+  "exportedAt": "2026-12-19T13:40:55.032Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -94,7 +94,14 @@
         "isClosed": false
       }
     ],
-    "exchangeRates": [],
+    "exchangeRates": [
+      {
+        "id": "rate-mxugta1y-hreu",
+        "date": "2027-01-12",
+        "currency": "ARS",
+        "ratePerUsd": 1660
+      }
+    ],
     "categoryBudgets": {
       "Vuelos": 850,
       "Traslados en tren": 140,
@@ -104,6 +111,21 @@
       "Comidas": 280,
       "Extras": 100
     },
-    "activities": []
+    "activities": [
+      {
+        "id": "act-mxugta1y-6wp5",
+        "date": "2027-01-12",
+        "time": "09:00",
+        "category": "Vuelos",
+        "title": "Rosario (ROS) - Aeroparque (AEP)",
+        "currency": "ARS",
+        "amount": 0,
+        "exchangeRate": 1660,
+        "amountUsd": 0,
+        "status": "confirmado",
+        "notes": "",
+        "isGlobal": true
+      }
+    ]
   }
 }
