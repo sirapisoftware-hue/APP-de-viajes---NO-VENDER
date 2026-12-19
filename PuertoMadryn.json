@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T15:09:24.112Z",
+  "exportedAt": "2026-12-19T15:12:25.040Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -269,7 +269,7 @@
       {
         "id": "act-mxuhlvkr-ndy0",
         "date": "2027-01-12",
-        "time": "11:30",
+        "time": "16:00",
         "category": "Hotel",
         "title": "Trelew",
         "currency": "USD",
