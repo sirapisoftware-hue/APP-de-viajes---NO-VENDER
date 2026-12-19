@@ -1,16 +1,16 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T18:39:40.894Z",
+  "exportedAt": "2026-12-19T20:27:28.296Z",
   "data": {
     "version": 4,
-    "globalBudgetAmount": 2200,
+    "globalBudgetAmount": 3000,
     "globalBudgetCurrency": "USD",
     "globalBudget": {
-      "amount": 2200,
+      "amount": 3000,
       "currency": "USD"
     },
-    "globalBudgetUsd": 2200,
+    "globalBudgetUsd": 3000,
     "fxArsType": "oficial",
     "fx": {
       "ratesPerUsd": {
@@ -33,7 +33,7 @@
     "startDate": "2027-01-12",
     "endDate": "2027-01-21",
     "budgetMode": "total",
-    "defaultDailyBudgetUsd": 220,
+    "defaultDailyBudgetUsd": 300,
     "isClosed": false,
     "closedAt": null,
     "days": [
