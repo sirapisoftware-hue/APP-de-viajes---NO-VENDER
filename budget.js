@@ -19,17 +19,24 @@
  *     únicamente cuando el día está CERRADO. Si el día está abierto, el sobrante queda en ese día.
  *  6. Si no hay días posteriores abiertos (por ejemplo, el último día), el exceso o el sobrante
  *     queda en el saldo global.
+ *  7. Monedas: la unidad base es el USD. El monto global ({ amount, currency }) y cada actividad
+ *     (amount + currency) se pasan a USD con fx.js: lo pagado queda congelado con la cotización del
+ *     pago; lo no pagado usa su cotización manual o la vigente (caché de 12 h).
  *
  * Como todo se recalcula a partir de las marcas de cierre (isClosed) y no se guardan repartos,
  * "Abrir día" retira el reparto de su sobrante sin dobles sumas. Los montos se manejan en centavos
  * para que las divisiones en partes iguales cierren exactas.
  */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const isNode = typeof module === 'object' && module.exports;
+  const fx = isNode ? require('./fx.js') : root && root.ViajeFx;
+  const api = factory(fx);
+  if (isNode) module.exports = api;
   if (root) root.ViajeBudget = api;
-})(typeof self !== 'undefined' ? self : typeof window !== 'undefined' ? window : null, function () {
+})(typeof self !== 'undefined' ? self : typeof window !== 'undefined' ? window : null, function (Fx) {
   'use strict';
+
+  if (!Fx) throw new Error('budget.js necesita fx.js (cargalo antes)');
 
   const STATUS = {
     CONFIRMADO: 'confirmado', // pagado
@@ -85,17 +92,27 @@
 
   /**
    * @param {object} input
-   * @param {number} input.globalBudgetUsd  Monto global inicial del viaje (USD).
+   * @param {{amount:number,currency:string}} [input.globalBudget]  Monto global inicial con su moneda.
+   * @param {number} [input.globalBudgetUsd]  Alternativa: monto global ya en USD.
    * @param {Array<{date:string,isClosed?:boolean}>} input.days  Días del viaje en orden.
-   * @param {Array<{id:string,date:string,amountUsd:number,status:string,isGlobal?:boolean}>} input.activities
+   * @param {Array<{id:string,date:string,amount?:number,currency?:string,amountUsd?:number,status:string,
+   *         isGlobal?:boolean,manualRate?:number,lockedUsdAmount?:number}>} input.activities
+   *        Sin amount/currency se toma amountUsd como monto en USD.
+   * @param {{ratesPerUsd:object,fetchedAt:string}} [input.fx]  Caché de cotizaciones (12 h).
+   * @param {Array<{date:string,currency:string,ratePerUsd:number}>} [input.manualRates]  Cotizaciones cargadas a mano.
+   * @param {string} [input.today]  Fecha de hoy (ISO) para elegir la cotización manual vigente.
    */
   function computeTripBudget(input) {
     const opts = input || {};
     const days = (Array.isArray(opts.days) ? opts.days : []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
     const activities = Array.isArray(opts.activities) ? opts.activities : [];
     const tripDates = new Set(days.map((d) => d.date));
+    const fxCtx = { fx: opts.fx || null, manualRates: opts.manualRates || [], today: opts.today || null };
 
-    const globalBudgetCents = toCents(opts.globalBudgetUsd);
+    const globalBudget = opts.globalBudget
+      ? Fx.resolveGlobalBudgetUsd(opts.globalBudget, fxCtx)
+      : { amountUsd: Fx.round2(Number(opts.globalBudgetUsd) || 0), ratePerUsd: 1, source: 'usd', currency: 'USD', amount: Number(opts.globalBudgetUsd) || 0 };
+    const globalBudgetCents = toCents(globalBudget.amountUsd);
     let globalSpentCents = 0;
     let outOfRangeCents = 0;
     let globalCount = 0;
@@ -105,9 +122,18 @@
     activities.forEach((act) => {
       const counts = countsAsSpending(act.status);
       const global = isGlobalActivity(act, tripDates);
-      activityRoles[act.id] = { isGlobal: global, outOfRange: !tripDates.has(act.date), counts };
+      const money = Fx.resolveActivityFx(act, fxCtx);
+      activityRoles[act.id] = {
+        isGlobal: global,
+        outOfRange: !tripDates.has(act.date),
+        counts,
+        amountUsd: money.amountUsd,
+        amountArs: money.amountArs,
+        frozen: money.frozen,
+        rateSource: money.rateSource
+      };
       if (!counts) return;
-      const cents = toCents(act.amountUsd);
+      const cents = toCents(money.amountUsd);
       if (global) {
         globalSpentCents += cents;
         globalCount += 1;
@@ -182,6 +208,13 @@
 
     return {
       globalBudgetUsd: fromCents(globalBudgetCents),
+      // Monto global en su moneda original y cómo se pasó a USD
+      globalBudget: {
+        amount: globalBudget.amount,
+        currency: globalBudget.currency,
+        ratePerUsd: globalBudget.ratePerUsd,
+        rateSource: globalBudget.source
+      },
       globalActivitiesUsd: fromCents(globalSpentCents),
       globalActivitiesCount: globalCount,
       outOfRangeUsd: fromCents(outOfRangeCents),

@@ -87,7 +87,7 @@
   }
 
   function fmtOrig(amount, currency) {
-    return `${currency} ${fmtNum(amount, currency === 'ARS' ? 0 : 2)}`;
+    return `${currency === 'BRL' ? 'R$' : currency} ${fmtNum(amount, currency === 'ARS' ? 0 : 2)}`;
   }
 
   function truncate(str, maxLen) {

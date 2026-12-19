@@ -25,6 +25,9 @@
     createEmptyTripData
   } = window.ViajeSeed;
   const { STATUS, countsAsSpending, isGlobalActivity, computeTripBudget } = window.ViajeBudget;
+  const Fx = window.ViajeFx;
+  let fxRefreshRunning = null;
+  let fxLastError = null;
 
   const WEEKDAYS_ES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   const MONTHS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
@@ -365,13 +368,21 @@
     saveSyncBase({ key: cloudKey(cfg), sha: sha || null, data: cloneData(data), at: new Date().toISOString() });
   }
 
+  function stripDerivedFx(act) {
+    if (!act || typeof act !== 'object') return act;
+    const copy = { ...act };
+    Fx.DERIVED_FIELDS.forEach((k) => delete copy[k]);
+    return copy;
+  }
+
   function mergeValue(base, local, remote, hasBase) {
     if (hasBase && sameData(local, base)) return remote;
     return local;
   }
 
   // Combina listas de elementos con identificador (actividades, cotizaciones, días)
-  function mergeEntityLists(baseList, localList, remoteList, keyOf, hasBase) {
+  function mergeEntityLists(baseList, localList, remoteList, keyOf, hasBase, compareOf) {
+    const same = compareOf ? (x, y) => sameData(compareOf(x), compareOf(y)) : sameData;
     const toMap = (list) => {
       const map = new Map();
       (Array.isArray(list) ? list : []).forEach((item) => {
@@ -397,13 +408,13 @@
       const local = l.get(k);
       const remote = r.get(k);
       if (local && remote) {
-        out.push(base && sameData(local, base) ? remote : local);
+        out.push(base && same(local, base) ? remote : local);
       } else if (local) {
         // Solo está acá: es nuevo, o lo borraron en otro dispositivo (si acá no se modificó)
-        if (!(base && sameData(local, base))) out.push(local);
+        if (!(base && same(local, base))) out.push(local);
       } else if (remote) {
         // Solo está en GitHub: es nuevo, o se borró en este dispositivo
-        if (!(base && sameData(remote, base))) out.push(remote);
+        if (!(base && same(remote, base))) out.push(remote);
       }
     });
     return out;
@@ -415,7 +426,8 @@
     const merged = { version: 2 };
 
     [
-      'globalBudgetUsd',
+      'globalBudget',
+      'fxArsType',
       'tripName',
       'startDate',
       'endDate',
@@ -435,7 +447,14 @@
       merged.categoryBudgets[k] = mergeValue(bCat[k], lCat[k], rCat[k], hasBase);
     });
 
-    merged.activities = mergeEntityLists(b.activities, local.activities, remote.activities, (a) => a.id, hasBase);
+    // Si el presupuesto global no se pudo combinar (copias anteriores sin moneda), se usa el monto en USD
+    if (!merged.globalBudget) merged.globalBudgetUsd = mergeValue(b.globalBudgetUsd, local.globalBudgetUsd, remote.globalBudgetUsd, hasBase);
+    // Cotizaciones online: gana la caché más reciente (no es un cambio del usuario)
+    merged.fx = Fx.newerFx(local.fx, remote.fx);
+
+    // Las actividades se comparan sin los montos derivados de la cotización (amountUsd, amountArs...):
+    // que se haya renovado la caché en un dispositivo no debe pisar lo que se editó en el otro.
+    merged.activities = mergeEntityLists(b.activities, local.activities, remote.activities, (a) => a.id, hasBase, stripDerivedFx);
     merged.exchangeRates = mergeEntityLists(b.exchangeRates, local.exchangeRates, remote.exchangeRates, (x) => x.id, hasBase);
 
     // Días: se combinan por fecha (sin el número de día, que depende de la fecha de inicio)
@@ -607,7 +626,7 @@
     } catch (e) {
       console.warn('No se pudo leer localStorage, se cargan datos de ejemplo:', e);
     }
-    const sample = createSampleTripData();
+    const sample = normalizeState(createSampleTripData());
     saveState(sample);
     return sample;
   }
@@ -652,6 +671,34 @@
         status = 'estimado';
       }
       const prevStatus = ['confirmado', 'a_pagar', 'estimado'].includes(a.statusBeforeSuspend) ? a.statusBeforeSuspend : null;
+      currency = Fx.normalizeCurrency(currency);
+      if (currency === 'USD') exchangeRate = 1;
+
+      // Cotización manual: los datos de versiones anteriores guardaban la cotización tipeada al cargar
+      // la actividad; se respeta como manual. null = usa la cotización vigente (caché de 12 h).
+      let manualRate = null;
+      if (currency !== 'USD') {
+        if (a.manualRate !== undefined) manualRate = Fx.isValidRate(a.manualRate) ? Number(a.manualRate) : null;
+        else if (Fx.isValidRate(exchangeRate)) manualRate = Number(exchangeRate);
+      }
+
+      // Pago congelado (paidAt, fxAtPaymentUsd, lockedUsdAmount, fxAtPaymentArs, lockedArsAmount)
+      const lock = {};
+      const numOrNull = (v) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
+      if (Fx.hasPaymentLock(a)) {
+        lock.paidAt = a.paidAt || null;
+        lock.fxAtPaymentUsd = currency === 'USD' ? 1 : numOrNull(a.fxAtPaymentUsd);
+        lock.lockedUsdAmount = round2(Number(a.lockedUsdAmount));
+        lock.fxAtPaymentArs = numOrNull(a.fxAtPaymentArs);
+        lock.lockedArsAmount = numOrNull(a.lockedArsAmount);
+      } else if (status === 'confirmado' || (status === 'suspendido' && prevStatus === 'confirmado')) {
+        // Pagos de versiones anteriores: se congelan con el monto y la cotización que ya tenían
+        lock.paidAt = a.paidAt || null;
+        lock.fxAtPaymentUsd = currency === 'USD' ? 1 : Number(exchangeRate) || null;
+        lock.lockedUsdAmount = round2(amountUsd);
+        lock.fxAtPaymentArs = null;
+        lock.lockedArsAmount = null;
+      }
 
       return {
         id: a.id || uid('act'),
@@ -661,11 +708,13 @@
         title: a.title || 'Actividad',
         currency,
         amount,
+        manualRate,
         exchangeRate,
         amountUsd: round2(amountUsd),
         status,
         notes,
         isGlobal: a.isGlobal === true,
+        ...lock,
         ...(status === 'suspendido' && prevStatus ? { statusBeforeSuspend: prevStatus } : {})
       };
     });
@@ -676,6 +725,8 @@
       const cur = e.currency || 'USD';
       const orig = Number(e.originalAmount != null ? e.originalAmount : e.amount || 0);
       const rate = cur === 'USD' ? 1 : Number(e.exchangeRate || 1);
+      const legacyUsd = round2(e.amountUsd != null ? e.amountUsd : cur === 'USD' ? orig : orig / rate);
+      const legacyStatus = e.status === 'a_pagar' ? 'a_pagar' : 'confirmado';
       unified.push({
         id: e.id || uid('act'),
         date: e.date,
@@ -684,11 +735,15 @@
         title: e.title || 'Reserva',
         currency: cur,
         amount: orig,
+        manualRate: cur === 'USD' ? null : rate,
         exchangeRate: rate,
-        amountUsd: round2(e.amountUsd != null ? e.amountUsd : cur === 'USD' ? orig : orig / rate),
-        status: e.status === 'a_pagar' ? 'a_pagar' : 'confirmado',
+        amountUsd: legacyUsd,
+        status: legacyStatus,
         notes: e.notes || '',
-        isGlobal: false
+        isGlobal: false,
+        ...(legacyStatus === 'confirmado'
+          ? { paidAt: null, fxAtPaymentUsd: rate, lockedUsdAmount: legacyUsd, fxAtPaymentArs: null, lockedArsAmount: null }
+          : {})
       });
     });
 
@@ -707,9 +762,22 @@
       globalBudgetUsd = sumDays > 0 ? sumDays : Number(s.defaultDailyBudgetUsd || 150) * Math.max(1, days.length);
     }
 
-    return {
-      version: 2,
+    // Presupuesto global con su moneda. Versiones anteriores: el monto en USD.
+    let globalBudget = null;
+    if (s.globalBudget && typeof s.globalBudget === 'object' && Number.isFinite(Number(s.globalBudget.amount))) {
+      globalBudget = { amount: round2(Math.max(0, Number(s.globalBudget.amount))), currency: Fx.normalizeCurrency(s.globalBudget.currency) };
+    } else {
+      globalBudget = { amount: round2(Math.max(0, globalBudgetUsd)), currency: 'USD' };
+    }
+    const fxArsType = Fx.isValidArsType(s.fxArsType) ? s.fxArsType : Fx.DEFAULT_ARS_TYPE;
+
+    return applyFx({
+      version: 3,
+      globalBudget,
+      // Derivado de globalBudget con la cotización vigente (lo recalcula applyFx)
       globalBudgetUsd: round2(Math.max(0, globalBudgetUsd)),
+      fxArsType,
+      fx: Fx.normalizeFx(s.fx, fxArsType),
       tripName: s.tripName || 'Mi Viaje',
       startDate: s.startDate || toIsoDate(new Date()),
       endDate: s.endDate || toIsoDate(new Date()),
@@ -721,11 +789,42 @@
       exchangeRates: Array.isArray(s.exchangeRates) ? s.exchangeRates : [],
       categoryBudgets,
       activities: unified
+    });
+  }
+
+  // ---------- MULTIMONEDA ----------
+  // Contexto de conversión: caché de cotizaciones (12 h) + cotizaciones cargadas a mano
+  function fxContext(s) {
+    const src = s || state;
+    return {
+      fx: src.fx,
+      manualRates: src.exchangeRates,
+      today: toIsoDate(new Date()),
+      nowIso: new Date().toISOString()
     };
+  }
+
+  /*
+   * Recalcula los montos que dependen de la cotización (amountUsd, exchangeRate, amountArs) y aplica
+   * las reglas de congelamiento de fx.js. No se llama al dibujar: solo al cargar, al guardar un cambio
+   * y al renovar las cotizaciones, así los valores no cambian en cada render.
+   */
+  function applyFx(s) {
+    if (!s) return s;
+    if (!s.fxArsType || !Fx.isValidArsType(s.fxArsType)) s.fxArsType = Fx.DEFAULT_ARS_TYPE;
+    if (!s.fx || typeof s.fx !== 'object') s.fx = Fx.emptyFx(s.fxArsType);
+    if (!s.globalBudget || typeof s.globalBudget !== 'object') {
+      s.globalBudget = { amount: round2(Number(s.globalBudgetUsd) || 0), currency: 'USD' };
+    }
+    const ctx = fxContext(s);
+    s.activities = Fx.reconcileActivities(Array.isArray(s.activities) ? s.activities : [], ctx);
+    s.globalBudgetUsd = Fx.resolveGlobalBudgetUsd(s.globalBudget, ctx).amountUsd;
+    return s;
   }
 
   function saveState(nextState) {
     const target = nextState || state;
+    applyFx(target);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(target));
     } catch (e) {
@@ -762,7 +861,8 @@
 
   function fmtOrig(amount, currency) {
     const decimals = currency === 'ARS' ? 0 : 2;
-    return `${currency} ${fmtNum(amount, decimals)}`;
+    const symbol = currency === 'BRL' ? 'R$' : currency;
+    return `${symbol} ${fmtNum(amount, decimals)}`;
   }
 
   function fmtDateShort(iso) {
@@ -829,6 +929,12 @@
     return true;
   }
 
+  // Reemplaza los datos de pago congelado de una actividad (null = sin congelar)
+  function setPaymentLock(act, lock) {
+    Fx.LOCK_FIELDS.forEach((k) => delete act[k]);
+    if (lock) Object.assign(act, lock);
+  }
+
   // ---------- COTIZACIONES ----------
   function lookupRate(date, currency) {
     if (currency === 'USD') {
@@ -836,18 +942,32 @@
     }
     const exact = state.exchangeRates.find((r) => r.date === date && r.currency === currency);
     if (exact) {
-      return { rate: Number(exact.ratePerUsd), exact: true, sourceDate: exact.date };
+      return { rate: Number(exact.ratePerUsd), exact: true, sourceDate: exact.date, source: 'table' };
     }
-    const candidates = state.exchangeRates
-      .filter((r) => r.currency === currency)
-      .sort((a, b) => a.date.localeCompare(b.date));
-    if (candidates.length === 0) {
-      const defaults = { ARS: 1180, EUR: 0.92, GBP: 0.79 };
-      return { rate: defaults[currency] || 1, exact: false, sourceDate: null };
-    }
-    const prior = candidates.filter((r) => r.date <= date);
-    const chosen = prior.length ? prior[prior.length - 1] : candidates[candidates.length - 1];
-    return { rate: Number(chosen.ratePerUsd), exact: false, sourceDate: chosen.date };
+    // Sin cotización manual para esa fecha: la vigente (caché online → última manual → referencia)
+    const current = Fx.resolveCurrentRate(currency, fxContext());
+    return { rate: current.rate, exact: false, sourceDate: current.date || null, source: current.source };
+  }
+
+  // Texto corto del origen de una cotización
+  function fxSourceLabel(source) {
+    if (source === 'locked') return '🔒 Congelada al pagar';
+    if (source === 'manual') return '✍️ Manual';
+    if (source === 'cache') return '🌐 Vigente';
+    if (source === 'table') return '📋 Tabla manual';
+    if (source === 'fallback') return '⚠️ Referencia';
+    return '';
+  }
+
+  function fmtDateTime(iso) {
+    if (!iso) return '—';
+    const dt = new Date(iso);
+    if (isNaN(dt.getTime())) return '—';
+    return dt.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function fmtArs(val) {
+    return `ARS ${fmtNum(val, 0)}`;
   }
 
   function upsertRate(date, currency, ratePerUsd) {
@@ -868,11 +988,7 @@
   }
 
   function convertToUsd(amount, currency, ratePerUsd) {
-    const num = Number(amount || 0);
-    if (currency === 'USD') return round2(num);
-    const r = Number(ratePerUsd || 0);
-    if (!(r > 0)) return 0;
-    return round2(num / r);
+    return Fx.convertToUsd(amount, currency, ratePerUsd);
   }
 
   // ---------- CÁLCULOS EN TIEMPO REAL ----------
@@ -881,9 +997,12 @@
 
     // Presupuesto diario, repartos y saldo global: todo sale de la función pura de budget.js
     const budget = computeTripBudget({
-      globalBudgetUsd: state.globalBudgetUsd,
+      globalBudget: state.globalBudget,
       days: state.days,
-      activities: state.activities
+      activities: state.activities,
+      fx: state.fx,
+      manualRates: state.exchangeRates,
+      today: toIsoDate(new Date())
     });
     const budgetByDate = {};
     budget.days.forEach((d) => {
@@ -1101,7 +1220,9 @@
     }
 
     document.getElementById('kpiTotalBudget').textContent = fmtUsd(m.totalBudget);
+    const gb = m.budget.globalBudget;
     document.getElementById('kpiBudgetMeta').textContent =
+      (gb && gb.currency !== 'USD' ? `${fmtOrig(gb.amount, gb.currency)} · ` : '') +
       `${state.days.length} días · Base ${fmtUsd(m.budget.baseDailyUsd)}/día` +
       (m.budget.globalActivitiesUsd > 0 ? ` · Globales ${fmtUsd(m.budget.globalActivitiesUsd)}` : '');
 
@@ -1787,8 +1908,12 @@
             <td class="num">${fmtOrig(act.amount, act.currency)}</td>
             <td class="num text-muted">
               ${act.currency === 'USD' ? '1.00' : `1 USD = ${fmtNum(act.exchangeRate, act.currency === 'ARS' ? 2 : 4)}`}
+              ${fxRateBadgeHtml(act)}
             </td>
-            <td class="num"><strong>${fmtUsd(act.amountUsd)}</strong></td>
+            <td class="num">
+              <strong>${fmtUsd(act.amountUsd)}</strong>
+              ${act.amountArs != null && act.currency !== 'ARS' ? `<div class="help-text">${Fx.hasPaymentLock(act) && act.lockedArsAmount != null ? '🔒' : '≈'} ${fmtArs(act.amountArs)}</div>` : ''}
+            </td>
             <td class="global-col">
               <label class="global-toggle" title="${
                 outOfRange
@@ -1823,6 +1948,27 @@
       .join('');
   }
 
+  // Etiqueta del origen de la cotización de una actividad (congelada, manual o vigente)
+  function fxRateBadgeHtml(act) {
+    if (Fx.hasPaymentLock(act)) {
+      const when = act.paidAt ? ` el ${fmtDateTime(act.paidAt)}` : '';
+      const arsTxt = act.fxAtPaymentArs != null && act.currency !== 'ARS'
+        ? ` · 1 ${act.currency === 'BRL' ? 'R$' : act.currency} = ARS ${fmtNum(act.fxAtPaymentArs, 2)}`
+        : '';
+      return `<div class="fx-badge is-locked" title="Congelada al pagar${when}: no cambia con nuevas cotizaciones">🔒 Pago${arsTxt}</div>`;
+    }
+    if (act.currency === 'USD') return '';
+    const src = act.fxRateSource;
+    const title = src === 'manual'
+      ? 'Cotización fijada a mano: se usa hasta que se pague'
+      : src === 'cache'
+      ? 'Cotización vigente (caché online de 12 h)'
+      : src === 'table'
+      ? 'Última cotización cargada a mano en Cotizaciones del Día'
+      : 'Valor de referencia: no hay cotización online ni manual';
+    return `<div class="fx-badge is-${src || 'cache'}" title="${title}">${fxSourceLabel(src)}</div>`;
+  }
+
   function populateCategoryAndDayFilters() {
     const catSel = document.getElementById('filterCategory');
     const currentCat = catSel.value;
@@ -1846,7 +1992,100 @@
   }
 
   // ---------- TAB 4: COTIZACIONES DEL DÍA ----------
+  // Cotización vigente (caché online de 12 h), con fecha de actualización y botón para renovarla
+  function renderFxPanel() {
+    const fx = state.fx || Fx.emptyFx(state.fxArsType);
+    const now = Date.now();
+    const typeSel = document.getElementById('fxArsType');
+    if (typeSel && typeSel.value !== state.fxArsType) typeSel.value = state.fxArsType;
+
+    const updatedEl = document.getElementById('fxUpdatedAt');
+    const statusEl = document.getElementById('fxStatusNote');
+    const refreshing = Boolean(fxRefreshRunning);
+    if (!fx.fetchedAt) {
+      updatedEl.textContent = refreshing ? 'Consultando cotizaciones…' : 'Todavía no se consultaron cotizaciones online';
+    } else {
+      const ageH = Fx.cacheAgeMs(fx, now) / 3600000;
+      const fresh = Fx.isFxFresh(fx, now);
+      const ageTxt = ageH < 1 ? `hace ${Math.max(1, Math.round(ageH * 60))} min` : `hace ${fmtNum(ageH, 1)} h`;
+      updatedEl.innerHTML = `Última actualización: <strong>${fmtDateTime(fx.fetchedAt)}</strong> (${ageTxt}) · ${
+        fresh ? `vigente hasta ${fmtDateTime(Fx.fxExpiresAt(fx))}` : '<span class="text-warning">vencida (más de 12 h)</span>'
+      }`;
+    }
+
+    const notes = [];
+    if (refreshing) notes.push('<span>Actualizando…</span>');
+    if (fxLastError) notes.push(`<span class="text-danger">⚠️ ${escapeHtml(fxLastError)}. Se siguen usando las últimas cotizaciones disponibles.</span>`);
+    if (fx.arsType && fx.fetchedAt && fx.arsType !== state.fxArsType) {
+      notes.push(`<span class="text-warning">La caché es del dólar ${escapeHtml(Fx.arsTypeLabel(fx.arsType))}. Tocá "Actualizar cotizaciones" para usar el ${escapeHtml(Fx.arsTypeLabel(state.fxArsType))}.</span>`);
+    }
+    statusEl.innerHTML = notes.join(' ');
+    document.getElementById('btnRefreshFx').disabled = refreshing;
+
+    const ctx = fxContext();
+    const sourceText = (cur, r) => {
+      if (r.source === 'cache') {
+        const src = fx.sources && fx.sources[cur];
+        if (src === 'previous') return '🌐 Caché anterior (la fuente no respondió)';
+        if (src === 'er-api' && cur === 'ARS') return '🌐 open.er-api (oficial aprox.)';
+        if (src && src.indexOf('dolarapi') === 0) return `🌐 dolarapi · ${escapeHtml(Fx.arsTypeLabel(fx.arsType))}`;
+        return '🌐 open.er-api';
+      }
+      if (r.source === 'table') return `📋 Tabla manual (${r.date})`;
+      return '⚠️ Valor de referencia (sin cotización)';
+    };
+    document.getElementById('fxCurrentBox').innerHTML = Fx.FX_CURRENCIES.map((cur) => {
+      const r = Fx.resolveCurrentRate(cur, ctx);
+      const label = cur === 'ARS' ? `ARS · ${escapeHtml(Fx.arsTypeLabel(state.fxArsType))}` : cur === 'BRL' ? 'BRL (R$)' : cur;
+      return `
+        <div class="fx-tile ${r.source === 'fallback' ? 'is-fallback' : ''}">
+          <div class="fx-tile-code">${label}</div>
+          <div class="fx-tile-rate num">1 USD = ${fmtNum(r.rate, cur === 'ARS' ? 2 : 4)}</div>
+          <div class="fx-tile-src">${sourceText(cur, r)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Consulta las cotizaciones online si la caché venció (12 h) o si se fuerza con el botón
+  function refreshFx(options) {
+    const force = Boolean(options && options.force);
+    if (fxRefreshRunning) return fxRefreshRunning;
+    if (!force && !Fx.needsFxRefresh(state.fx, Date.now(), state.fxArsType)) return Promise.resolve(false);
+    if (!force && typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(false);
+
+    fxRefreshRunning = (async () => {
+      renderFxPanel();
+      try {
+        const fresh = await Fx.fetchLiveRates({ arsType: state.fxArsType, previous: state.fx });
+        fxLastError = null;
+        state.fx = fresh;
+        saveState();
+        renderAll();
+        refreshOpenDayModal();
+        if (force) {
+          showToast(
+            fresh.missing.length
+              ? `Cotizaciones actualizadas (sin respuesta para ${fresh.missing.join(', ')}: se mantiene la anterior)`
+              : 'Cotizaciones actualizadas',
+            fresh.missing.length ? 'warning' : 'success'
+          );
+        }
+        return true;
+      } catch (err) {
+        fxLastError = err && err.message ? err.message : 'No se pudieron actualizar las cotizaciones';
+        if (force) showToast(`${fxLastError}. Se mantienen las cotizaciones anteriores.`, 'danger');
+        return false;
+      } finally {
+        fxRefreshRunning = null;
+        renderFxPanel();
+      }
+    })();
+    return fxRefreshRunning;
+  }
+
   function renderRatesTab() {
+    renderFxPanel();
     const sorted = [...state.exchangeRates].sort((a, b) => b.date.localeCompare(a.date) || a.currency.localeCompare(b.currency));
     const tbody = document.getElementById('ratesTableBody');
 
@@ -1918,6 +2157,7 @@
     document.getElementById('cfgEndDate').value = state.endDate;
     document.getElementById('cfgDayCount').value = Math.max(1, state.days.length || diffDaysInclusive(state.startDate, state.endDate));
     document.getElementById('cfgBudgetMode').value = state.budgetMode;
+    document.getElementById('cfgBudgetCurrency').value = (state.globalBudget && state.globalBudget.currency) || 'USD';
     updateConfigBudgetLabel();
 
     document.getElementById('btnRemoveDay').disabled = state.days.length <= 1;
@@ -2015,18 +2255,26 @@
       .join('');
   }
 
+  // Monto global en su moneda: total o por día según el modo
+  function globalBudgetFormValue(mode) {
+    const total = round2((state.globalBudget && state.globalBudget.amount) || 0);
+    return mode === 'total' ? total : round2(total / Math.max(1, state.days.length));
+  }
+
   function updateConfigBudgetLabel() {
     const mode = document.getElementById('cfgBudgetMode').value;
     const input = document.getElementById('cfgBudgetValue');
     const label = document.getElementById('cfgBudgetValueLabel');
-    const globalTotal = round2(state.globalBudgetUsd || 0);
+    const cur = document.getElementById('cfgBudgetCurrency').value || 'USD';
+    const curLabel = cur === 'BRL' ? 'BRL (R$)' : cur;
+    const savedCur = (state.globalBudget && state.globalBudget.currency) || 'USD';
     if (mode === 'total') {
-      label.textContent = 'Presupuesto total del viaje (USD)';
-      input.value = globalTotal;
+      label.textContent = `Presupuesto total del viaje (${curLabel})`;
     } else {
-      label.textContent = 'Presupuesto diario base (USD/día) · total = diario × días';
-      input.value = round2(globalTotal / Math.max(1, state.days.length));
+      label.textContent = `Presupuesto diario base (${curLabel}/día) · total = diario × días`;
     }
+    // Si se cambia de moneda, el número se vuelve a escribir: no se convierte solo
+    if (cur === savedCur) input.value = globalBudgetFormValue(mode);
   }
 
   // ---------- CIERRE Y PDF ----------
@@ -2218,6 +2466,7 @@
       document.getElementById('actDate').value = presetDate || state.startDate;
       document.getElementById('actCurrency').value = 'USD';
       document.getElementById('actSaveRate').checked = true;
+      document.getElementById('actManualRate').checked = false;
       document.getElementById('actIsGlobal').checked = false;
       syncActivityCurrencyUi(true);
     } else {
@@ -2231,9 +2480,13 @@
       document.getElementById('actTime').value = act.time || '';
       document.getElementById('actCurrency').value = act.currency;
       document.getElementById('actAmount').value = act.amount;
-      document.getElementById('actRate').value = act.exchangeRate;
+      // Cotización que se muestra: la del pago si está congelado, la manual si tiene, si no la vigente
+      document.getElementById('actRate').value = Fx.hasPaymentLock(act) && Fx.isValidRate(act.fxAtPaymentUsd)
+        ? act.fxAtPaymentUsd
+        : Fx.isValidRate(act.manualRate) ? act.manualRate : act.exchangeRate;
+      document.getElementById('actManualRate').checked = Fx.isValidRate(act.manualRate);
       document.getElementById('actNotes').value = act.notes || '';
-      document.getElementById('actSaveRate').checked = true;
+      document.getElementById('actSaveRate').checked = false;
       document.getElementById('actIsGlobal').checked = act.isGlobal === true;
 
       if (effectiveMode === 'replace') {
@@ -2257,42 +2510,86 @@
     }
   }
 
+  /*
+   * Cotización en el modal de actividad:
+   *  - Confirmado (pagado): se ingresa la cotización del pago y se congela al guardar.
+   *  - A pagar / Estimado: usa la cotización vigente (caché de 12 h) salvo que se marque
+   *    "Fijar cotización manual".
+   */
   function syncActivityCurrencyUi(forceLookupRate) {
     const currency = document.getElementById('actCurrency').value;
     const date = document.getElementById('actDate').value || state.startDate;
+    const status = document.getElementById('actStatus').value;
+    const editingId = document.getElementById('actId').value;
+    const editing = editingId ? state.activities.find((a) => a.id === editingId) : null;
     const rateGroup = document.getElementById('actRateGroup');
     const previewBox = document.getElementById('actConversionPreview');
+    const rateInput = document.getElementById('actRate');
+    const manualBox = document.getElementById('actManualRate');
+    const manualRow = document.getElementById('actManualRateRow');
+    const saveRateRow = document.getElementById('actSaveRateRow');
+    const hint = document.getElementById('actRateHint');
 
-    document.getElementById('actAmountLabel').textContent = `Monto en ${currency} *`;
+    document.getElementById('actAmountLabel').textContent = `Monto en ${currency === 'BRL' ? 'BRL (R$)' : currency} *`;
 
     if (currency === 'USD') {
       rateGroup.classList.add('hidden');
       previewBox.classList.add('hidden');
-      document.getElementById('actRate').required = false;
-    } else {
-      rateGroup.classList.remove('hidden');
-      previewBox.classList.remove('hidden');
-      document.getElementById('actRate').required = true;
-      document.getElementById('actRateLabel').textContent = `Cotización del día (1 USD = ? ${currency}) *`;
-
-      const info = lookupRate(date, currency);
-      if (forceLookupRate || !document.getElementById('actRate').value) {
-        document.getElementById('actRate').value = info.rate;
-      }
-      document.getElementById('actRateHint').textContent = info.exact
-        ? `Cotización cargada para ${date}.`
-        : info.sourceDate
-        ? `Sin cotización exacta para ${date}; se sugiere la del ${info.sourceDate}.`
-        : `Ingresá cuántos ${currency} equivalen a 1 USD.`;
-      updateActivityUsdPreview();
+      rateInput.required = false;
+      rateInput.readOnly = false;
+      return;
     }
+
+    rateGroup.classList.remove('hidden');
+    previewBox.classList.remove('hidden');
+    rateInput.required = true;
+    const isPaid = status === STATUS.CONFIRMADO;
+    const lockedHere = editing && Fx.hasPaymentLock(editing) && editing.currency === currency;
+
+    if (isPaid) {
+      manualRow.classList.add('hidden');
+      rateInput.readOnly = false;
+      document.getElementById('actRateLabel').textContent = `Cotización del pago (1 USD = ? ${currency}) *`;
+      if (forceLookupRate || !rateInput.value) {
+        rateInput.value = lockedHere && Fx.isValidRate(editing.fxAtPaymentUsd) ? editing.fxAtPaymentUsd : lookupRate(date, currency).rate;
+      }
+      hint.textContent = lockedHere
+        ? `🔒 Congelada al pagar${editing.paidAt ? ` (${fmtDateTime(editing.paidAt)})` : ''}. Si la cambiás, se vuelve a congelar con el valor nuevo.`
+        : 'Al guardar como Confirmado (pagado) se congela esta cotización y su equivalente en ARS.';
+      saveRateRow.classList.remove('hidden');
+    } else {
+      manualRow.classList.remove('hidden');
+      if (manualBox.checked) {
+        rateInput.readOnly = false;
+        document.getElementById('actRateLabel').textContent = `Cotización manual (1 USD = ? ${currency}) *`;
+        if (forceLookupRate || !rateInput.value) rateInput.value = lookupRate(date, currency).rate;
+        hint.textContent = 'Cotización fijada a mano: se usa hasta que se pague (no cambia con las actualizaciones).';
+        saveRateRow.classList.remove('hidden');
+      } else {
+        const cur = Fx.resolveCurrentRate(currency, fxContext());
+        rateInput.readOnly = true;
+        rateInput.value = cur.rate;
+        document.getElementById('actRateLabel').textContent = `Cotización vigente (1 USD = ? ${currency})`;
+        hint.textContent = cur.source === 'fallback'
+          ? '⚠️ No hay cotización online ni manual: se usa un valor de referencia. Actualizá cotizaciones o fijá una manual.'
+          : `${fxSourceLabel(cur.source)}: se actualiza sola (caché de 12 h) mientras no esté pagada.`;
+        saveRateRow.classList.add('hidden');
+      }
+    }
+    updateActivityUsdPreview();
   }
 
   function updateActivityUsdPreview() {
     const currency = document.getElementById('actCurrency').value;
     const amount = Number(document.getElementById('actAmount').value || 0);
     const rate = Number(document.getElementById('actRate').value || 0);
-    document.getElementById('actUsdPreview').textContent = fmtUsd(convertToUsd(amount, currency, rate));
+    const usd = convertToUsd(amount, currency, rate);
+    let txt = fmtUsd(usd);
+    if (currency !== 'ARS' && currency !== 'USD') {
+      const ars = Fx.resolveCurrentRate('ARS', fxContext());
+      txt += ` · ≈ ${fmtArs(usd * ars.rate)}`;
+    }
+    document.getElementById('actUsdPreview').textContent = txt;
   }
 
   // Modal Confirmar Pago / Gasto Real
@@ -2311,18 +2608,25 @@
     document.getElementById('confTime').value = act.time || '';
     document.getElementById('confCurrency').value = act.currency;
     document.getElementById('confAmount').value = act.amount;
+    // Cotización del pago: la manual o la vigente que viene usando; se puede corregir con la real
     document.getElementById('confRate').value = act.exchangeRate || lookupRate(act.date, act.currency).rate;
+    const arsNow = Fx.resolveCurrentRate('ARS', fxContext());
+    document.getElementById('confArsRate').value = arsNow.source === 'fallback' ? '' : arsNow.rate;
+    document.getElementById('confArsRateHint').textContent = arsNow.source === 'fallback'
+      ? 'Sin cotización ARS disponible: si la dejás vacía, el equivalente en pesos se completa al actualizar cotizaciones.'
+      : `Vigente: ${fxSourceLabel(arsNow.source)} (${Fx.arsTypeLabel(state.fxArsType)}). Podés poner la que te cobraron.`;
     document.getElementById('confNotes').value = act.notes || '';
-    document.getElementById('confSaveRate').checked = true;
+    document.getElementById('confSaveRate').checked = false;
     syncConfirmCurrencyUi(false);
     openModal('confirmActivityModal');
   }
 
   function syncConfirmCurrencyUi(forceLookupRate) {
     const currency = document.getElementById('confCurrency').value;
-    const date = document.getElementById('confDate').value || state.startDate;
+    const date = document.getElementById('confDate').value;
     const rateGroup = document.getElementById('confRateGroup');
     const saveRateRow = document.getElementById('confSaveRateRow');
+    const arsGroup = document.getElementById('confArsRateGroup');
 
     if (currency === 'USD') {
       rateGroup.classList.add('hidden');
@@ -2332,14 +2636,23 @@
       rateGroup.classList.remove('hidden');
       saveRateRow.classList.remove('hidden');
       document.getElementById('confRate').required = true;
-      document.getElementById('confRateLabel').textContent = `Cotización (1 USD = ? ${currency})`;
+      document.getElementById('confRateLabel').textContent = `Cotización del pago (1 USD = ? ${currency})`;
       if (forceLookupRate || !document.getElementById('confRate').value) {
         document.getElementById('confRate').value = lookupRate(date, currency).rate;
       }
     }
+    // Para ARS la cotización del pago ya es la de pesos
+    arsGroup.classList.toggle('hidden', currency === 'ARS');
+
     const amount = Number(document.getElementById('confAmount').value || 0);
-    const rate = Number(document.getElementById('confRate').value || 1);
-    document.getElementById('confUsdPreview').textContent = fmtUsd(convertToUsd(amount, currency, rate));
+    const rate = currency === 'USD' ? 1 : Number(document.getElementById('confRate').value || 0);
+    const usd = convertToUsd(amount, currency, rate);
+    const arsPerUsd = currency === 'ARS' ? rate : Number(document.getElementById('confArsRate').value || 0);
+    const arsTxt = currency === 'ARS'
+      ? fmtArs(amount)
+      : arsPerUsd > 0 ? fmtArs(usd * arsPerUsd) : 'ARS — (se completa al actualizar cotizaciones)';
+    document.getElementById('confUsdPreview').textContent = fmtUsd(usd);
+    document.getElementById('confLockPreview').textContent = `🔒 Se congela: ${fmtUsd(usd)} · ${arsTxt}`;
   }
 
   // Modal Cotización del día
@@ -2511,6 +2824,15 @@
     document.getElementById('btnNewActivity').addEventListener('click', () => openActivityModal(null));
     document.getElementById('btnNewActivityTable').addEventListener('click', () => openActivityModal(null));
     document.getElementById('btnNewRate').addEventListener('click', () => openRateModal(null));
+    document.getElementById('btnRefreshFx').addEventListener('click', () => refreshFx({ force: true }));
+    document.getElementById('fxArsType').addEventListener('change', (e) => {
+      const type = e.target.value;
+      if (!Fx.isValidArsType(type) || type === state.fxArsType) return;
+      state.fxArsType = type;
+      saveState();
+      renderAll();
+      refreshFx({ force: true });
+    });
 
     document.getElementById('btnOpenClosure').addEventListener('click', () => {
       renderClosurePreview(computeMetrics());
@@ -2520,17 +2842,20 @@
     // ---------- MODIFICAR PRESUPUESTO GLOBAL ----------
     function readGlobalBudgetForm() {
       const mode = document.getElementById('gbMode').value === 'daily' ? 'daily' : 'total';
+      const currency = Fx.normalizeCurrency(document.getElementById('gbCurrency').value);
       const raw = String(document.getElementById('gbValue').value || '').replace(',', '.');
       const value = Number(raw);
       if (raw.trim() === '' || !Number.isFinite(value) || value < 0) return null;
       const days = Math.max(1, state.days.length);
-      return { mode, value: round2(value), total: mode === 'total' ? round2(value) : round2(value * days) };
+      return { mode, currency, value: round2(value), total: mode === 'total' ? round2(value) : round2(value * days) };
     }
 
     function updateGlobalBudgetPreview() {
       const mode = document.getElementById('gbMode').value;
+      const cur = document.getElementById('gbCurrency').value;
+      const curLabel = cur === 'BRL' ? 'BRL (R$)' : cur;
       document.getElementById('gbValueLabel').textContent =
-        mode === 'total' ? 'Presupuesto total del viaje (USD) *' : `Presupuesto por día (USD) × ${state.days.length} días *`;
+        mode === 'total' ? `Presupuesto total del viaje (${curLabel}) *` : `Presupuesto por día (${curLabel}) × ${state.days.length} días *`;
       const box = document.getElementById('gbPreview');
       const form = readGlobalBudgetForm();
       if (!form) {
@@ -2538,16 +2863,25 @@
         return;
       }
       const preview = computeTripBudget({
-        globalBudgetUsd: form.total,
+        globalBudget: { amount: form.total, currency: form.currency },
         days: state.days,
-        activities: state.activities
+        activities: state.activities,
+        fx: state.fx,
+        manualRates: state.exchangeRates,
+        today: toIsoDate(new Date())
       });
-      const diff = round2(form.total - round2(state.globalBudgetUsd || 0));
+      const totalUsd = preview.globalBudgetUsd;
+      const diff = round2(totalUsd - round2(state.globalBudgetUsd || 0));
+      const g = preview.globalBudget;
+      const conversion = form.currency === 'USD'
+        ? ''
+        : `<div class="help-text">${fmtOrig(form.total, form.currency)} ÷ ${fmtNum(g.ratePerUsd, form.currency === 'ARS' ? 2 : 4)} (${fxSourceLabel(g.rateSource)}) = ${fmtUsd(totalUsd)}. Se recalcula con la cotización vigente (caché de 12 h).</div>`;
       box.innerHTML = `
-        <div><strong>Presupuesto global: ${fmtUsd(form.total)}</strong>${
+        <div><strong>Presupuesto global: ${fmtOrig(form.total, form.currency)}${form.currency !== 'USD' ? ` ≈ ${fmtUsd(totalUsd)}` : ''}</strong>${
           diff !== 0 ? ` <span class="${diff > 0 ? 'text-success' : 'text-danger'}">(${fmtSignedUsd(diff)} respecto del actual)</span>` : ''
         }</div>
-        <div>Base diaria: <strong>${fmtUsd(preview.baseDailyUsd)}</strong> = (${fmtUsd(form.total)}${
+        ${conversion}
+        <div>Base diaria: <strong>${fmtUsd(preview.baseDailyUsd)}</strong> = (${fmtUsd(totalUsd)}${
           preview.globalActivitiesUsd > 0 ? ` − globales ${fmtUsd(preview.globalActivitiesUsd)}` : ''
         }) ÷ ${state.days.length} días</div>
         <div>Saldo global: <strong class="${preview.remainingUsd >= 0 ? 'text-success' : 'text-danger'}">${fmtSignedUsd(preview.remainingUsd)}</strong></div>
@@ -2560,11 +2894,15 @@
       const modeSelect = document.getElementById('gbMode');
       modeSelect.value = mode;
       modeSelect.dataset.prev = mode;
-      const current = round2(state.globalBudgetUsd || 0);
+      const gb = state.globalBudget || { amount: state.globalBudgetUsd || 0, currency: 'USD' };
+      document.getElementById('gbCurrency').value = gb.currency;
+      const current = round2(gb.amount || 0);
       document.getElementById('gbValue').value = mode === 'total' ? current : round2(current / days);
       updateGlobalBudgetPreview();
       openModal('globalBudgetModal');
     });
+
+    document.getElementById('gbCurrency').addEventListener('change', updateGlobalBudgetPreview);
 
     // Al cambiar de "total" a "por día" (o al revés) se convierte el monto para que represente lo mismo
     document.getElementById('gbMode').addEventListener('change', (e) => {
@@ -2590,13 +2928,17 @@
       }
       const days = Math.max(1, state.days.length);
       state.budgetMode = form.mode;
-      state.globalBudgetUsd = form.total;
-      state.defaultDailyBudgetUsd = round2(form.total / days);
+      state.globalBudget = { amount: form.total, currency: form.currency };
+      state.globalBudgetUsd = Fx.resolveGlobalBudgetUsd(state.globalBudget, fxContext()).amountUsd;
+      state.defaultDailyBudgetUsd = round2(state.globalBudgetUsd / days);
       saveState();
       renderAll();
       closeModal('globalBudgetModal');
       const m = computeMetrics();
-      showToast(`Presupuesto global actualizado: ${fmtUsd(form.total)} · base diaria ${fmtUsd(m.budget.baseDailyUsd)}`, 'success');
+      showToast(
+        `Presupuesto global actualizado: ${fmtOrig(form.total, form.currency)}${form.currency !== 'USD' ? ` (≈ ${fmtUsd(m.totalBudget)})` : ''} · base diaria ${fmtUsd(m.budget.baseDailyUsd)}`,
+        'success'
+      );
     });
 
     // ---------- BACKUP & RESTAURACIÓN (.JSON) ----------
@@ -2916,7 +3258,7 @@
             syncStatus = 'idle';
             saveCloudConfig(null);
           }
-          state = createSampleTripData();
+          state = normalizeState(createSampleTripData());
           currentWeekIndex = 0;
           saveState();
           renderAll();
@@ -2932,7 +3274,7 @@
           ? 'Se limpiarán las actividades, reservas y cotizaciones actuales para comenzar un viaje nuevo. Como está vinculada a GitHub, también se borrarán en GitHub y en tus otros dispositivos. ¿Continuar?'
           : 'Se limpiarán las actividades, reservas y cotizaciones actuales para comenzar un viaje nuevo. ¿Continuar?',
         () => {
-          state = createEmptyTripData();
+          state = normalizeState(createEmptyTripData());
           currentWeekIndex = 0;
           saveState();
           renderAll();
@@ -3149,6 +3491,8 @@
     document.getElementById('actDate').addEventListener('change', () => syncActivityCurrencyUi(true));
     document.getElementById('actAmount').addEventListener('input', updateActivityUsdPreview);
     document.getElementById('actRate').addEventListener('input', updateActivityUsdPreview);
+    document.getElementById('actManualRate').addEventListener('change', () => syncActivityCurrencyUi(false));
+    document.getElementById('actStatus').addEventListener('change', () => syncActivityCurrencyUi(false));
 
     document.getElementById('activityForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -3161,9 +3505,11 @@
       const time = document.getElementById('actTime').value;
       const currency = document.getElementById('actCurrency').value;
       const amount = Number(document.getElementById('actAmount').value || 0);
-      const exchangeRate = currency === 'USD' ? 1 : Number(document.getElementById('actRate').value || 1);
+      const exchangeRate = currency === 'USD' ? 1 : Number(document.getElementById('actRate').value || 0);
+      const manualChecked = document.getElementById('actManualRate').checked;
       let notes = document.getElementById('actNotes').value.trim();
       const isGlobal = document.getElementById('actIsGlobal').checked;
+      const isPaid = status === STATUS.CONFIRMADO;
 
       if (amount < 0 || !(exchangeRate > 0)) {
         showToast('Ingresá un monto y cotización válidos', 'danger');
@@ -3173,12 +3519,42 @@
       if ((previous && guardClosedDay(previous.date)) || guardClosedDay(date)) return;
 
       const amountUsd = convertToUsd(amount, currency, exchangeRate);
-      if (currency !== 'USD' && document.getElementById('actSaveRate').checked) {
+      // La cotización solo se guarda en la tabla si se ingresó a mano (manual o la del pago)
+      if (currency !== 'USD' && (manualChecked || isPaid) && document.getElementById('actSaveRate').checked) {
         upsertRate(date, currency, exchangeRate);
       }
 
+      // Cotización manual (solo para lo no pagado): null = usa la vigente de 12 h
+      let manualRate = null;
+      if (currency !== 'USD') {
+        if (!isPaid) manualRate = manualChecked ? exchangeRate : null;
+        else if (previous && previous.currency === currency && Fx.isValidRate(previous.manualRate)) manualRate = previous.manualRate;
+      }
+
+      // Pago congelado: se conserva si no cambió nada del pago; si cambió, se vuelve a congelar
+      const lockFor = (target) => {
+        if (!isPaid && status !== STATUS.SUSPENDIDO) return null; // A pagar / Estimado: sin congelar
+        const prevLocked = previous && Fx.hasPaymentLock(previous);
+        const unchanged = prevLocked && mode !== 'replace' && previous.currency === target.currency && Number(previous.amount) === Number(target.amount) &&
+          (target.currency === 'USD' || Math.abs(Number(previous.fxAtPaymentUsd) - exchangeRate) < 1e-9);
+        if (unchanged) {
+          const kept = {};
+          Fx.LOCK_FIELDS.forEach((k) => {
+            kept[k] = previous[k];
+          });
+          return kept;
+        }
+        if (!isPaid) return null;
+        const ars = Fx.resolveCurrentRate('ARS', fxContext());
+        return Fx.buildPaymentLock(target, {
+          ratePerUsd: exchangeRate,
+          arsPerUsd: target.currency === 'ARS' ? exchangeRate : ars.source === 'fallback' ? null : ars.rate,
+          paidAt: (mode !== 'replace' && previous && previous.paidAt) || new Date().toISOString()
+        });
+      };
+
       if (!id) {
-        state.activities.push({
+        const created = {
           id: uid('act'),
           date,
           time,
@@ -3186,12 +3562,15 @@
           title,
           currency,
           amount,
+          manualRate,
           exchangeRate,
           amountUsd,
           status,
           notes,
           isGlobal
-        });
+        };
+        setPaymentLock(created, lockFor(created));
+        state.activities.push(created);
         showToast('Actividad / reserva guardada', 'success');
       } else {
         const act = state.activities.find((a) => a.id === id);
@@ -3213,9 +3592,11 @@
           act.time = time;
           act.currency = currency;
           act.amount = amount;
+          act.manualRate = manualRate;
           act.exchangeRate = exchangeRate;
           act.amountUsd = amountUsd;
           act.notes = notes;
+          setPaymentLock(act, lockFor(act));
           showToast(mode === 'replace' ? 'Tarifa reemplazada correctamente' : 'Actividad actualizada', 'success');
         }
       }
@@ -3234,6 +3615,7 @@
     document.getElementById('confDate').addEventListener('change', () => syncConfirmCurrencyUi(true));
     document.getElementById('confAmount').addEventListener('input', () => syncConfirmCurrencyUi(false));
     document.getElementById('confRate').addEventListener('input', () => syncConfirmCurrencyUi(false));
+    document.getElementById('confArsRate').addEventListener('input', () => syncConfirmCurrencyUi(false));
 
     document.getElementById('confirmActivityForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -3266,6 +3648,7 @@
         notes = notes ? `${notes} · ${diffTag}` : diffTag;
       }
 
+      if (act.currency !== currency || currency === 'USD') act.manualRate = null;
       act.date = date;
       act.time = time;
       act.currency = currency;
@@ -3275,6 +3658,13 @@
       act.status = STATUS.CONFIRMADO;
       delete act.statusBeforeSuspend;
       act.notes = notes;
+      // Congelar el pago: cotización del pago y equivalente en ARS del momento
+      const arsInput = Number(document.getElementById('confArsRate').value || 0);
+      setPaymentLock(act, Fx.buildPaymentLock(act, {
+        ratePerUsd: exchangeRate,
+        arsPerUsd: currency === 'ARS' ? exchangeRate : arsInput > 0 ? arsInput : null,
+        paidAt: new Date().toISOString()
+      }));
 
       saveState();
       closeModal('confirmActivityModal');
@@ -3283,7 +3673,10 @@
         const currentDayDate = document.getElementById('dayEditDate').value;
         if (currentDayDate) renderDayModalActivities(currentDayDate);
       }
-      showToast(`Pago confirmado: ${fmtUsd(amountUsd)}`, 'success');
+      showToast(
+        `Pago confirmado y congelado: ${fmtUsd(act.amountUsd)}${act.amountArs != null && currency !== 'ARS' ? ` · ${fmtArs(act.amountArs)}` : ''}`,
+        'success'
+      );
     });
 
     // Modal Cotización del día
@@ -3314,11 +3707,16 @@
         upsertRate(date, currency, ratePerUsd);
       }
 
+      let lockedSkipped = 0;
       if (recalc) {
         state.activities.forEach((act) => {
           if (act.date === date && act.currency === currency) {
-            act.exchangeRate = ratePerUsd;
-            act.amountUsd = convertToUsd(act.amount, currency, ratePerUsd);
+            // Lo pagado queda congelado con la cotización del pago
+            if (Fx.hasPaymentLock(act)) {
+              lockedSkipped += 1;
+              return;
+            }
+            act.manualRate = ratePerUsd;
           }
         });
       }
@@ -3326,7 +3724,7 @@
       saveState();
       closeModal('rateModal');
       renderAll();
-      showToast('Cotización guardada', 'success');
+      showToast(lockedSkipped ? `Cotización guardada (${lockedSkipped} pagada(s) no se tocaron: están congeladas)` : 'Cotización guardada', 'success');
     });
 
     // Modal Día
@@ -3359,6 +3757,7 @@
 
     // Configuración del viaje y sincronización de cantidad de días
     document.getElementById('cfgBudgetMode').addEventListener('change', updateConfigBudgetLabel);
+    document.getElementById('cfgBudgetCurrency').addEventListener('change', updateConfigBudgetLabel);
 
     document.getElementById('cfgDayCount').addEventListener('input', () => {
       const start = document.getElementById('cfgStartDate').value;
@@ -3386,6 +3785,7 @@
 
     function commitTripRangeChange(params) {
       const { tripName, startDate, endDate, budgetMode, budgetValue, shouldOverwriteDays, removeOutOfRange } = params;
+      const budgetCurrency = Fx.normalizeCurrency(params.budgetCurrency || (state.globalBudget && state.globalBudget.currency));
       const existingMap = {};
       state.days.forEach((d) => {
         existingMap[d.date] = shouldOverwriteDays ? { city: d.city, notes: d.notes, isClosed: d.isClosed } : d;
@@ -3393,7 +3793,13 @@
 
       const tempDays = buildDaysRange(startDate, endDate, 0, null);
       const numDays = Math.max(1, tempDays.length);
-      const dailyBase = budgetMode === 'total' ? round2(budgetValue / numDays) : round2(budgetValue);
+      // Monto global (en su moneda): en modo total es el valor ingresado; en modo diario, diario × días
+      state.globalBudget = {
+        amount: budgetMode === 'total' ? round2(budgetValue) : round2(budgetValue * numDays),
+        currency: budgetCurrency
+      };
+      state.globalBudgetUsd = Fx.resolveGlobalBudgetUsd(state.globalBudget, fxContext()).amountUsd;
+      const dailyBase = round2(state.globalBudgetUsd / numDays);
 
       state.tripName = tripName;
       state.startDate = startDate;
@@ -3401,12 +3807,10 @@
       state.budgetMode = budgetMode;
       state.defaultDailyBudgetUsd = dailyBase;
       state.days = buildDaysRange(startDate, endDate, dailyBase, existingMap);
-      // Monto global: en modo total es el valor ingresado; en modo diario, diario × cantidad de días
-      state.globalBudgetUsd = budgetMode === 'total' ? round2(budgetValue) : round2(budgetValue * state.days.length);
 
       if (shouldOverwriteDays && budgetMode === 'total' && state.days.length > 0) {
         const sumSoFar = round2(dailyBase * (state.days.length - 1));
-        state.days[state.days.length - 1].dailyBudgetUsd = round2(Math.max(0, budgetValue - sumSoFar));
+        state.days[state.days.length - 1].dailyBudgetUsd = round2(Math.max(0, state.globalBudgetUsd - sumSoFar));
       }
 
       if (removeOutOfRange) {
@@ -3432,7 +3836,7 @@
         startDate: state.startDate,
         endDate: nextEnd,
         budgetMode: state.budgetMode,
-        budgetValue: state.budgetMode === 'total' ? state.globalBudgetUsd : round2(state.globalBudgetUsd / Math.max(1, state.days.length)),
+        budgetValue: globalBudgetFormValue(state.budgetMode),
         shouldOverwriteDays: false,
         removeOutOfRange: false
       });
@@ -3446,7 +3850,7 @@
       const removedDate = state.endDate;
       const nextEnd = addDaysIso(state.endDate, -1);
       const orphanAct = state.activities.filter((a) => a.date === removedDate).length;
-      const dailyValue = round2(state.globalBudgetUsd / Math.max(1, state.days.length));
+      const dailyValue = globalBudgetFormValue('daily');
 
       const apply = (removeOrphans) =>
         commitTripRangeChange({
@@ -3454,7 +3858,7 @@
           startDate: state.startDate,
           endDate: nextEnd,
           budgetMode: state.budgetMode,
-          budgetValue: state.budgetMode === 'total' ? state.globalBudgetUsd : dailyValue,
+          budgetValue: state.budgetMode === 'total' ? globalBudgetFormValue('total') : dailyValue,
           shouldOverwriteDays: false,
           removeOutOfRange: removeOrphans
         });
@@ -3478,6 +3882,7 @@
       let endDate = document.getElementById('cfgEndDate').value;
       const budgetMode = document.getElementById('cfgBudgetMode').value;
       const budgetValue = Number(document.getElementById('cfgBudgetValue').value || 0);
+      const budgetCurrency = Fx.normalizeCurrency(document.getElementById('cfgBudgetCurrency').value);
       const resetAllDays = document.getElementById('cfgResetDailyBudgets').checked;
 
       if (startDate && dayCount >= 1 && dayCount <= 365) {
@@ -3492,9 +3897,9 @@
         return;
       }
 
-      const prevBudgetVal =
-        state.budgetMode === 'total' ? state.globalBudgetUsd : round2(state.globalBudgetUsd / Math.max(1, state.days.length));
-      const budgetChanged = Math.abs(budgetValue - prevBudgetVal) > 0.01 || budgetMode !== state.budgetMode;
+      const prevBudgetVal = globalBudgetFormValue(state.budgetMode);
+      const budgetChanged =
+        Math.abs(budgetValue - prevBudgetVal) > 0.01 || budgetMode !== state.budgetMode || budgetCurrency !== ((state.globalBudget && state.globalBudget.currency) || 'USD');
       const shouldOverwriteDays = resetAllDays || budgetChanged;
 
       const outAct = state.activities.filter((x) => x.date < startDate || x.date > endDate).length;
@@ -3505,6 +3910,7 @@
         endDate,
         budgetMode,
         budgetValue,
+        budgetCurrency,
         shouldOverwriteDays,
         removeOutOfRange: false
       };
@@ -3546,6 +3952,12 @@
   renderAll();
   renderCloudBadge();
   startAutoSync();
+  // Cotizaciones: se consultan al abrir solo si la caché tiene más de 12 h (o falta)
+  refreshFx({ force: false });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshFx({ force: false });
+  });
+  window.addEventListener('online', () => refreshFx({ force: false }));
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
