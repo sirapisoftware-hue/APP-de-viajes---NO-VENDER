@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:55:37.386Z",
+  "exportedAt": "2026-12-19T12:55:40.016Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -166,20 +166,6 @@
       "Extras": 100
     },
     "activities": [
-      {
-        "id": "act-6",
-        "date": "2026-12-10",
-        "time": "16:00",
-        "category": "Actividades",
-        "title": "Tour guiado a pie por Westminster",
-        "currency": "GBP",
-        "amount": 18,
-        "exchangeRate": 0.785,
-        "amountUsd": 22.93,
-        "status": "estimado",
-        "notes": "Punto de encuentro: Big Ben",
-        "isGlobal": false
-      },
       {
         "id": "act-7",
         "date": "2026-12-10",
