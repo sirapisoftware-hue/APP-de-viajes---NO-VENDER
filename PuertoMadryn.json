@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T20:28:32.744Z",
+  "exportedAt": "2026-12-19T20:28:36.397Z",
   "data": {
     "version": 4,
     "globalBudgetAmount": 2000,
@@ -99,7 +99,7 @@
         "city": "",
         "dailyBudgetUsd": 220,
         "notes": "",
-        "isClosed": true
+        "isClosed": false
       },
       {
         "date": "2027-01-20",
@@ -107,7 +107,7 @@
         "city": "",
         "dailyBudgetUsd": 220,
         "notes": "",
-        "isClosed": true
+        "isClosed": false
       },
       {
         "date": "2027-01-21",
