@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:56:17.705Z",
+  "exportedAt": "2026-12-19T12:56:20.864Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -166,20 +166,6 @@
       "Extras": 100
     },
     "activities": [
-      {
-        "id": "act-22",
-        "date": "2026-12-18",
-        "time": "08:00",
-        "category": "Traslados en bus",
-        "title": "RoissyBus al aeropuerto Charles de Gaulle",
-        "currency": "EUR",
-        "amount": 16.6,
-        "exchangeRate": 0.92,
-        "amountUsd": 18.04,
-        "status": "estimado",
-        "notes": "Sale desde Ópera",
-        "isGlobal": false
-      },
       {
         "id": "act-23",
         "date": "2026-12-18",
