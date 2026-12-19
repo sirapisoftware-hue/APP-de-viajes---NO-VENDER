@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T14:40:20.338Z",
+  "exportedAt": "2026-12-19T14:41:27.227Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -211,7 +211,7 @@
         "exchangeRate": 1660,
         "amountUsd": 18.19,
         "status": "confirmado",
-        "notes": "",
+        "notes": "Se anuncia: Comodoro Rivadavia",
         "isGlobal": true
       },
       {
