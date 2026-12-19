@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T18:38:55.520Z",
+  "exportedAt": "2026-12-19T18:39:40.894Z",
   "data": {
     "version": 4,
     "globalBudgetAmount": 2200,
@@ -264,6 +264,8 @@
         "status": "confirmado",
         "notes": "",
         "isGlobal": true,
+        "mapsUrl": "https://maps.app.goo.gl/bBnMPH7w6gvM8bau8",
+        "locationLabel": "Aeroparque Buenos Aires",
         "paidAt": null,
         "fxAtPaymentUsd": 1660,
         "lockedUsdAmount": 93.62,
