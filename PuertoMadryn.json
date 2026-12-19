@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:55:57.711Z",
+  "exportedAt": "2026-12-19T12:56:01.093Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -166,34 +166,6 @@
       "Extras": 100
     },
     "activities": [
-      {
-        "id": "act-11",
-        "date": "2026-12-12",
-        "time": "09:30",
-        "category": "Traslados en bus",
-        "title": "Pases diarios Bus Londres (Oyster)",
-        "currency": "GBP",
-        "amount": 11,
-        "exchangeRate": 0.792,
-        "amountUsd": 13.89,
-        "status": "confirmado",
-        "notes": "",
-        "isGlobal": false
-      },
-      {
-        "id": "act-12",
-        "date": "2026-12-12",
-        "time": "13:00",
-        "category": "Comidas",
-        "title": "Degustación Borough Market",
-        "currency": "GBP",
-        "amount": 26,
-        "exchangeRate": 0.792,
-        "amountUsd": 32.83,
-        "status": "confirmado",
-        "notes": "",
-        "isGlobal": false
-      },
       {
         "id": "act-13",
         "date": "2026-12-12",
