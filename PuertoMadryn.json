@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T14:03:08.832Z",
+  "exportedAt": "2026-12-19T14:04:28.800Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -239,7 +239,7 @@
         "exchangeRate": 1,
         "amountUsd": 189.14,
         "status": "a_pagar",
-        "notes": "",
+        "notes": "Check-in: 11.00 h a 12.00 h.\nDirección: Fournier 1503, 9120 Puerto Madryn.\nCheck-out: 09.30 h - 10.00h (20/01/27).",
         "isGlobal": true
       },
       {
