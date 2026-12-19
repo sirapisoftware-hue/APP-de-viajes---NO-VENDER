@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:56:01.093Z",
+  "exportedAt": "2026-12-19T12:56:03.140Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -166,20 +166,6 @@
       "Extras": 100
     },
     "activities": [
-      {
-        "id": "act-13",
-        "date": "2026-12-12",
-        "time": "19:30",
-        "category": "Actividades",
-        "title": "Musical en West End",
-        "currency": "GBP",
-        "amount": 65,
-        "exchangeRate": 0.792,
-        "amountUsd": 82.07,
-        "status": "estimado",
-        "notes": "Buscar entradas descuento TKTS",
-        "isGlobal": false
-      },
       {
         "id": "act-14",
         "date": "2026-12-13",
