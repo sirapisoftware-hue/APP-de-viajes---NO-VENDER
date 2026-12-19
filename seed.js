@@ -14,8 +14,9 @@
   const CURRENCIES = [
     { code: 'USD', name: 'Dólar estadounidense', symbol: 'USD' },
     { code: 'ARS', name: 'Peso argentino', symbol: 'ARS' },
-    { code: 'GBP', name: 'Libra esterlina', symbol: 'GBP' },
-    { code: 'EUR', name: 'Euro', symbol: 'EUR' }
+    { code: 'EUR', name: 'Euro', symbol: 'EUR' },
+    { code: 'BRL', name: 'Real brasileño', symbol: 'R$' },
+    { code: 'GBP', name: 'Libra esterlina', symbol: 'GBP' }
   ];
 
   function round2(n) {
