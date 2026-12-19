@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:56:43.791Z",
+  "exportedAt": "2026-12-19T12:56:47.517Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -94,26 +94,7 @@
         "isClosed": false
       }
     ],
-    "exchangeRates": [
-      {
-        "id": "rate-1",
-        "date": "2026-12-09",
-        "currency": "ARS",
-        "ratePerUsd": 1180
-      },
-      {
-        "id": "rate-2",
-        "date": "2026-12-09",
-        "currency": "GBP",
-        "ratePerUsd": 0.79
-      },
-      {
-        "id": "rate-3",
-        "date": "2026-12-09",
-        "currency": "EUR",
-        "ratePerUsd": 0.92
-      }
-    ],
+    "exchangeRates": [],
     "categoryBudgets": {
       "Vuelos": 850,
       "Traslados en tren": 140,
