@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:56:41.741Z",
+  "exportedAt": "2026-12-19T12:56:43.791Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -112,12 +112,6 @@
         "date": "2026-12-09",
         "currency": "EUR",
         "ratePerUsd": 0.92
-      },
-      {
-        "id": "rate-4",
-        "date": "2026-12-10",
-        "currency": "GBP",
-        "ratePerUsd": 0.785
       }
     ],
     "categoryBudgets": {
