@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T18:30:53.148Z",
+  "exportedAt": "2026-12-19T18:33:08.085Z",
   "data": {
     "version": 4,
     "globalBudgetAmount": 2200,
@@ -284,6 +284,8 @@
         "status": "confirmado",
         "notes": "Se anuncia: Jujuy - San Salvador",
         "isGlobal": true,
+        "mapsUrl": "https://maps.app.goo.gl/NtNDaptn3jrWc5rv7",
+        "locationLabel": "Terminal de Trelew",
         "paidAt": null,
         "fxAtPaymentUsd": 1660,
         "lockedUsdAmount": 18.19,
