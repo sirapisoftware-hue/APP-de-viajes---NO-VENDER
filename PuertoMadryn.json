@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T13:44:26.054Z",
+  "exportedAt": "2026-12-19T13:44:59.575Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -192,6 +192,20 @@
         "time": "12:40",
         "category": "Traslados en bus",
         "title": "Trelew - Puerto Madryn",
+        "currency": "ARS",
+        "amount": 0,
+        "exchangeRate": 1660,
+        "amountUsd": 0,
+        "status": "confirmado",
+        "notes": "",
+        "isGlobal": true
+      },
+      {
+        "id": "act-mxugyiuy-j6om",
+        "date": "2027-01-20",
+        "time": "16:00",
+        "category": "Traslados en bus",
+        "title": "Puerto Madryn - Trelew",
         "currency": "ARS",
         "amount": 0,
         "exchangeRate": 1660,
