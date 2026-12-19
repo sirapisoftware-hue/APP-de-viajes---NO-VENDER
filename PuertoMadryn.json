@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T14:41:27.227Z",
+  "exportedAt": "2026-12-19T14:47:37.342Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -116,6 +116,12 @@
       {
         "id": "rate-mxugxt5u-9bqp",
         "date": "2027-01-13",
+        "currency": "ARS",
+        "ratePerUsd": 1660
+      },
+      {
+        "id": "rate-mxuj724w-qj1q",
+        "date": "2027-01-14",
         "currency": "ARS",
         "ratePerUsd": 1660
       }
@@ -255,6 +261,20 @@
         "status": "a_pagar",
         "notes": "Check-in: 16.00 h - 17.00 h.\nDirección: Mathews A. 50, 9100 Trelew, Argentina.\nCheck-out: 11.00 h - 12.00 h (13/01/27).",
         "isGlobal": true
+      },
+      {
+        "id": "act-mxuj724w-moyi",
+        "date": "2027-01-14",
+        "time": "06:00",
+        "category": "Actividades",
+        "title": "Animal Travel",
+        "currency": "ARS",
+        "amount": 390000,
+        "exchangeRate": 1660,
+        "amountUsd": 234.94,
+        "status": "confirmado",
+        "notes": "Terrestre: \n* Punta Tombo\n* Isla Escondida\n\nNos pasan a buscar.\n\nOficina 6 - Av. Julio Roca 353\nPuerto Madryn.\nTeléfonos:\n* 280 445 8000 (Fijo)\n* 280 477 7019 (Whatsapp)",
+        "isGlobal": false
       }
     ]
   }
