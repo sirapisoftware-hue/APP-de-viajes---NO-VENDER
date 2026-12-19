@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T14:37:58.728Z",
+  "exportedAt": "2026-12-19T14:38:12.091Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -207,9 +207,9 @@
         "category": "Traslados en bus",
         "title": "Puerto Madryn - Trelew",
         "currency": "ARS",
-        "amount": 0,
+        "amount": 30200,
         "exchangeRate": 1660,
-        "amountUsd": 0,
+        "amountUsd": 18.19,
         "status": "confirmado",
         "notes": "",
         "isGlobal": true
