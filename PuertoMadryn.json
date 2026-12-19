@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T14:47:37.342Z",
+  "exportedAt": "2026-12-19T14:56:05.359Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -274,6 +274,20 @@
         "amountUsd": 234.94,
         "status": "confirmado",
         "notes": "Terrestre: \n* Punta Tombo\n* Isla Escondida\n\nNos pasan a buscar.\n\nOficina 6 - Av. Julio Roca 353\nPuerto Madryn.\nTeléfonos:\n* 280 445 8000 (Fijo)\n* 280 477 7019 (Whatsapp)",
+        "isGlobal": false
+      },
+      {
+        "id": "act-mxujhr11-9fj6",
+        "date": "2027-01-13",
+        "time": "18:30",
+        "category": "Actividades",
+        "title": "Alavista (Regalito)",
+        "currency": "ARS",
+        "amount": 0,
+        "exchangeRate": 1660,
+        "amountUsd": 0,
+        "status": "estimado",
+        "notes": "Navegación:\n* Atardecer en el Golfo\n* Cena\n\nDuración: 2:00 h\nAsistir con DNI.\n\nPunto de encuentro:\nTerminal de cruceros: Muelle L. Piedra Buena, Puerto Madryn.\n\nTeléfono:\n280 419 4259",
         "isGlobal": false
       }
     ]
