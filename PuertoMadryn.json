@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T15:08:27.898Z",
+  "exportedAt": "2026-12-19T15:08:43.756Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -189,9 +189,9 @@
         "category": "Vuelos",
         "title": "Trelew (REL) - Aeroparque (AEP)",
         "currency": "ARS",
-        "amount": 0,
+        "amount": 155416.73,
         "exchangeRate": 1660,
-        "amountUsd": 0,
+        "amountUsd": 93.62,
         "status": "confirmado",
         "notes": "",
         "isGlobal": true
