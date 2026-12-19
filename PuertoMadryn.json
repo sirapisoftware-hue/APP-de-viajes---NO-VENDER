@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T18:33:48.517Z",
+  "exportedAt": "2026-12-19T18:36:21.717Z",
   "data": {
     "version": 4,
     "globalBudgetAmount": 2200,
@@ -405,6 +405,7 @@
         "status": "estimado",
         "notes": "Navegación:\n* Atardecer en el Golfo\n* Cena\n\nDuración: 2:00 h\nAsistir con DNI.\n\nPunto de encuentro:\nTerminal de cruceros: Muelle L. Piedra Buena, Puerto Madryn.\n\nTeléfono:\n280 419 4259",
         "isGlobal": false,
+        "mapsUrl": "https://maps.app.goo.gl/P2L7Q2ySB8RjmAPf7",
         "amountArs": 0,
         "fxRateSource": "manual"
       },
