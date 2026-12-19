@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:56:20.864Z",
+  "exportedAt": "2026-12-19T12:56:24.743Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -165,21 +165,6 @@
       "Comidas": 280,
       "Extras": 100
     },
-    "activities": [
-      {
-        "id": "act-23",
-        "date": "2026-12-18",
-        "time": "11:45",
-        "category": "Vuelos",
-        "title": "Vuelo regreso París → Buenos Aires",
-        "currency": "USD",
-        "amount": 390,
-        "exchangeRate": 1,
-        "amountUsd": 390,
-        "status": "a_pagar",
-        "notes": "Reserva bloqueada · Confirmar pago o reemplazar si baja",
-        "isGlobal": false
-      }
-    ]
+    "activities": []
   }
 }
