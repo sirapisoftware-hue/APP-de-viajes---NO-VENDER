@@ -1,9 +1,11 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T17:40:40.404Z",
+  "exportedAt": "2026-12-19T18:29:43.072Z",
   "data": {
-    "version": 3,
+    "version": 4,
+    "globalBudgetAmount": 2200,
+    "globalBudgetCurrency": "USD",
     "globalBudget": {
       "amount": 2200,
       "currency": "USD"
@@ -190,6 +192,8 @@
         "status": "confirmado",
         "notes": "",
         "isGlobal": true,
+        "mapsUrl": "https://maps.app.goo.gl/Apss8YddHWQtqcku9",
+        "locationLabel": "Aeropuerto de Rosario",
         "paidAt": null,
         "fxAtPaymentUsd": 1660,
         "lockedUsdAmount": 93.62,
