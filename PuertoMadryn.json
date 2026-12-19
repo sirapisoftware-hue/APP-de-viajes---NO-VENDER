@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:55:42.201Z",
+  "exportedAt": "2026-12-19T12:55:54.050Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -166,20 +166,6 @@
       "Extras": 100
     },
     "activities": [
-      {
-        "id": "act-8",
-        "date": "2026-12-11",
-        "time": "10:00",
-        "category": "Actividades",
-        "title": "Visita Torre de Londres y Joyas de la Corona",
-        "currency": "GBP",
-        "amount": 34.8,
-        "exchangeRate": 0.788,
-        "amountUsd": 44.16,
-        "status": "confirmado",
-        "notes": "Confirmada (estimado previo GBP 36.00)",
-        "isGlobal": false
-      },
       {
         "id": "act-9",
         "date": "2026-12-11",
