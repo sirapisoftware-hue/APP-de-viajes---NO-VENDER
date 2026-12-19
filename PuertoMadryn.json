@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T18:36:21.717Z",
+  "exportedAt": "2026-12-19T18:38:11.951Z",
   "data": {
     "version": 4,
     "globalBudgetAmount": 2200,
@@ -308,6 +308,8 @@
         "status": "confirmado",
         "notes": "Se anuncia: Comodoro Rivadavia",
         "isGlobal": true,
+        "mapsUrl": "https://maps.app.goo.gl/JPMSNQRbd8c5k7pM8",
+        "locationLabel": "Terminal de Puerto Madryn",
         "paidAt": null,
         "fxAtPaymentUsd": 1660,
         "lockedUsdAmount": 18.19,
