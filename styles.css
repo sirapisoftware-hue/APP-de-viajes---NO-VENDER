@@ -2089,3 +2089,31 @@ input[readonly].input {
 a.btn {
   text-decoration: none;
 }
+
+.maps-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.maps-input-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.maps-input-row .btn {
+  white-space: nowrap;
+}
+
+.maps-helper-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.app-version {
+  text-align: center;
+  margin-top: 18px;
+}

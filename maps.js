@@ -195,6 +195,32 @@
     };
   }
 
+  /*
+   * Lo que copia "Compartir" de Google Maps en el celular suele traer el nombre del lugar y el enlace
+   * juntos (por ejemplo "Ecocentro\nhttps://maps.app.goo.gl/abc"). Separa el primer enlace http(s)
+   * del texto que lo acompaña, que sirve como nombre del lugar.
+   * @returns {{url:string, label:string}}
+   */
+  function extractMapsLink(text) {
+    const raw = String(text == null ? '' : text).trim();
+    const match = raw.match(/https?:\/\/[^\s<>"']+/i);
+    if (!match) return { url: raw, label: '' };
+    const url = match[0].replace(/[),.;]+$/, '');
+    const rest = cleanLabel(
+      raw
+        .replace(match[0], ' ')
+        .replace(/https?:\/\/\S+/gi, ' ')
+        .replace(/[()[\]]/g, ' ')
+    ).replace(/^[\s\-–—:·,.;]+|[\s\-–—:·,.;]+$/g, '');
+    return { url, label: rest };
+  }
+
+  // Búsqueda en Google Maps para encontrar el lugar y copiar su enlace (se abre en pestaña nueva)
+  function searchUrlFor(text) {
+    const q = cleanLabel(text);
+    return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : 'https://www.google.com/maps';
+  }
+
   // Para guardar: el enlace normalizado si es válido, o '' si está vacío o no es de Google Maps
   function sanitizeMapsUrl(raw) {
     const r = parseMapsUrl(raw);
@@ -205,6 +231,8 @@
     MAX_URL_LENGTH,
     MAX_LABEL_LENGTH,
     cleanLabel,
+    extractMapsLink,
+    searchUrlFor,
     parseMapsUrl,
     sanitizeMapsUrl
   };

@@ -458,6 +458,7 @@
             <div id="itineraryConfigList" class="itinerary-config-list"></div>
           </div>
         </div>
+        <p class="help-text app-version" id="appVersionLabel"></p>
       </section>
     </main>
 
@@ -557,8 +558,15 @@
         <div class="form-row-2">
           <div class="form-group">
             <label for="actMapsUrl">Ubicación en Google Maps (opcional)</label>
-            <input type="url" id="actMapsUrl" class="input" inputmode="url" autocomplete="off" maxlength="2000"
-              placeholder="https://maps.app.goo.gl/… o https://www.google.com/maps/…" />
+            <div class="maps-input-row">
+              <input type="text" id="actMapsUrl" class="input" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000"
+                placeholder="https://maps.app.goo.gl/… o https://www.google.com/maps/…" />
+              <button type="button" class="btn btn-sm btn-outline" id="btnPasteMapsUrl" title="Pegar el enlace copiado de Google Maps">📋 Pegar enlace</button>
+            </div>
+            <div class="maps-helper-row">
+              <button type="button" class="btn btn-xs btn-outline" id="btnSearchMaps" title="Abre Google Maps en una pestaña nueva para buscar el lugar">🔎 Buscar en Google Maps</button>
+              <span class="help-text">Buscá el lugar, tocá <strong>Compartir → Copiar enlace</strong>, volvé y tocá <strong>Pegar enlace</strong>.</span>
+            </div>
             <small class="help-text" id="actMapsHint">Opcional. Pegá el enlace de "Compartir" de Google Maps.</small>
           </div>
           <div class="form-group">
@@ -906,11 +914,11 @@
   <!-- TOAST -->
   <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
 
-  <script src="seed.js?v=11"></script>
-  <script src="fx.js?v=11"></script>
-  <script src="maps.js?v=11"></script>
-  <script src="budget.js?v=11"></script>
-  <script src="pdf-export.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="seed.js?v=12"></script>
+  <script src="fx.js?v=12"></script>
+  <script src="maps.js?v=12"></script>
+  <script src="budget.js?v=12"></script>
+  <script src="pdf-export.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { parseMapsUrl, sanitizeMapsUrl, cleanLabel } = require(path.join(__dirname, '..', 'maps.js'));
+const { parseMapsUrl, sanitizeMapsUrl, cleanLabel, extractMapsLink, searchUrlFor } = require(path.join(__dirname, '..', 'maps.js'));
 
 const results = [];
 function test(name, fn) {
@@ -117,6 +117,24 @@ test('cleanLabel: recorta espacios, caracteres de control y largo', () => {
   assert.equal(cleanLabel('  a\n\tb  '), 'a b');
   assert.equal(cleanLabel('x'.repeat(500)).length, 120);
   assert.equal(cleanLabel(null), '');
+});
+
+test('texto copiado de "Compartir": separa el nombre del lugar y el enlace', () => {
+  assert.deepEqual(extractMapsLink('Ecocentro Puerto Madryn\nhttps://maps.app.goo.gl/AbC123xyz'), {
+    url: 'https://maps.app.goo.gl/AbC123xyz',
+    label: 'Ecocentro Puerto Madryn'
+  });
+  assert.deepEqual(extractMapsLink('  https://maps.app.goo.gl/AbC123xyz  '), { url: 'https://maps.app.goo.gl/AbC123xyz', label: '' });
+  assert.deepEqual(extractMapsLink('Mirá este lugar (https://www.google.com/maps/place/Trelew).'), {
+    url: 'https://www.google.com/maps/place/Trelew',
+    label: 'Mirá este lugar'
+  });
+  assert.deepEqual(extractMapsLink('sin enlace'), { url: 'sin enlace', label: '' });
+});
+
+test('búsqueda para encontrar el lugar en Google Maps', () => {
+  assert.equal(searchUrlFor('Ecocentro, Puerto Madryn'), 'https://www.google.com/maps/search/?api=1&query=Ecocentro%2C%20Puerto%20Madryn');
+  assert.equal(searchUrlFor('   '), 'https://www.google.com/maps');
 });
 
 const failed = results.filter((r) => !r.ok);

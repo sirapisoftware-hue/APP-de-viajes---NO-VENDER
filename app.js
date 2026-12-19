@@ -1,6 +1,9 @@
 (function () {
   'use strict';
 
+  // Versión de la app (la misma que el caché de sw.js y el ?v= de index.html): se muestra en
+  // "Itinerario y Presupuesto" para saber si el dispositivo ya tiene la última versión.
+  const APP_VERSION = '12';
   const STORAGE_KEY = 'viaje_control_state_v1';
   const CLOUD_CONFIG_KEY = 'viaje_control_cloud_v1';
   const SYNC_BASE_KEY = 'viaje_control_sync_base_v1';
@@ -2037,6 +2040,55 @@
     openModal('mapModal');
   }
 
+  /*
+   * Si se pega el texto completo de "Compartir" (nombre del lugar + enlace), deja solo el enlace en
+   * el campo y usa el nombre como "Nombre del lugar" si estaba vacío.
+   */
+  function splitPastedMapsText() {
+    const input = document.getElementById('actMapsUrl');
+    const labelInput = document.getElementById('actLocationLabel');
+    // Solo actúa si hay un enlace con texto alrededor (no molesta mientras se escribe)
+    if (!/https?:\/\//i.test(input.value)) return;
+    const parts = Maps.extractMapsLink(input.value);
+    if (parts.url !== input.value.trim()) {
+      input.value = parts.url;
+      if (parts.label && !labelInput.value.trim()) labelInput.value = parts.label;
+    }
+  }
+
+  async function pasteMapsUrl() {
+    const input = document.getElementById('actMapsUrl');
+    if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+      input.focus();
+      showToast('Este navegador no deja pegar con el botón: mantené presionado el campo y elegí "Pegar".', 'warning');
+      return;
+    }
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!String(text || '').trim()) {
+        showToast('No hay nada copiado. En Google Maps tocá Compartir → Copiar enlace.', 'warning');
+        return;
+      }
+      input.value = text;
+      splitPastedMapsText();
+      updateActivityMapsHint();
+      const info = Maps.parseMapsUrl(input.value);
+      showToast(info.valid ? 'Enlace de Google Maps pegado' : `Lo copiado no es un enlace de Google Maps: ${info.error}`, info.valid ? 'success' : 'danger');
+    } catch (e) {
+      input.focus();
+      showToast('No se pudo leer lo copiado: mantené presionado el campo y elegí "Pegar".', 'warning');
+    }
+  }
+
+  // Abre Google Maps buscando el nombre del lugar (o el de la actividad) para copiar su enlace
+  function searchInGoogleMaps() {
+    const label = document.getElementById('actLocationLabel').value.trim();
+    const title = document.getElementById('actTitle').value.trim();
+    const url = Maps.searchUrlFor(label || title);
+    const win = window.open(url, '_blank', 'noopener,noreferrer');
+    if (win) win.opener = null;
+  }
+
   // Ayuda en vivo bajo el campo del enlace en el formulario de actividad
   function updateActivityMapsHint() {
     const raw = document.getElementById('actMapsUrl').value;
@@ -2265,6 +2317,7 @@
   }
 
   function renderConfigTab() {
+    document.getElementById('appVersionLabel').textContent = `ViajeControl · versión ${APP_VERSION}`;
     document.getElementById('cfgTripName').value = state.tripName;
     document.getElementById('cfgStartDate').value = state.startDate;
     document.getElementById('cfgEndDate').value = state.endDate;
@@ -3641,6 +3694,15 @@
     document.getElementById('actRate').addEventListener('input', updateActivityUsdPreview);
     document.getElementById('actManualRate').addEventListener('change', () => syncActivityCurrencyUi(false));
     document.getElementById('actMapsUrl').addEventListener('input', updateActivityMapsHint);
+    // Al pegar (también con "Pegar" del celular) se separa el nombre del lugar del enlace
+    document.getElementById('actMapsUrl').addEventListener('paste', () => {
+      setTimeout(() => {
+        splitPastedMapsText();
+        updateActivityMapsHint();
+      }, 0);
+    });
+    document.getElementById('btnPasteMapsUrl').addEventListener('click', pasteMapsUrl);
+    document.getElementById('btnSearchMaps').addEventListener('click', searchInGoogleMaps);
     document.getElementById('actLocationLabel').addEventListener('input', updateActivityMapsHint);
     document.getElementById('actStatus').addEventListener('change', () => syncActivityCurrencyUi(false));
 
@@ -3661,6 +3723,7 @@
       const isGlobal = document.getElementById('actIsGlobal').checked;
       const isPaid = status === STATUS.CONFIRMADO;
       // Ubicación opcional: solo enlaces http(s) de Google Maps
+      splitPastedMapsText();
       const mapsInfo = Maps.parseMapsUrl(document.getElementById('actMapsUrl').value);
       if (!mapsInfo.empty && !mapsInfo.valid) {
         showToast(`Enlace de mapa: ${mapsInfo.error}`, 'danger');
