@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:56:13.890Z",
+  "exportedAt": "2026-12-19T12:56:17.705Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -166,34 +166,6 @@
       "Extras": 100
     },
     "activities": [
-      {
-        "id": "act-20",
-        "date": "2026-12-16",
-        "time": "18:00",
-        "category": "Actividades",
-        "title": "Ascenso Torre Eiffel (cima)",
-        "currency": "EUR",
-        "amount": 35,
-        "exchangeRate": 0.92,
-        "amountUsd": 38.04,
-        "status": "estimado",
-        "notes": "Horario nocturno iluminado",
-        "isGlobal": false
-      },
-      {
-        "id": "act-21",
-        "date": "2026-12-17",
-        "time": "20:30",
-        "category": "Comidas",
-        "title": "Cena despedida en Saint-Germain",
-        "currency": "EUR",
-        "amount": 55,
-        "exchangeRate": 0.92,
-        "amountUsd": 59.78,
-        "status": "estimado",
-        "notes": "Menú degustación",
-        "isGlobal": false
-      },
       {
         "id": "act-22",
         "date": "2026-12-18",
