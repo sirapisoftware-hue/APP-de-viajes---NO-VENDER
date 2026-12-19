@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:55:40.016Z",
+  "exportedAt": "2026-12-19T12:55:42.201Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -166,20 +166,6 @@
       "Extras": 100
     },
     "activities": [
-      {
-        "id": "act-7",
-        "date": "2026-12-10",
-        "time": "20:30",
-        "category": "Comidas",
-        "title": "Cena pub tradicional The Churchill",
-        "currency": "GBP",
-        "amount": 28,
-        "exchangeRate": 0.785,
-        "amountUsd": 35.67,
-        "status": "confirmado",
-        "notes": "Fish & chips + bebida",
-        "isGlobal": false
-      },
       {
         "id": "act-8",
         "date": "2026-12-11",
