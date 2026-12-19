@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:56:05.913Z",
+  "exportedAt": "2026-12-19T12:56:08.257Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -166,34 +166,6 @@
       "Extras": 100
     },
     "activities": [
-      {
-        "id": "act-15",
-        "date": "2026-12-13",
-        "time": "14:30",
-        "category": "Hotel",
-        "title": "Hotel Le Marais Boutique (5 noches París)",
-        "currency": "EUR",
-        "amount": 360,
-        "exchangeRate": 0.925,
-        "amountUsd": 389.19,
-        "status": "a_pagar",
-        "notes": "Cancelación gratis hasta 11 Dic · A pagar en check-in",
-        "isGlobal": false
-      },
-      {
-        "id": "act-16",
-        "date": "2026-12-14",
-        "time": "09:30",
-        "category": "Actividades",
-        "title": "Entrada Museo del Louvre",
-        "currency": "EUR",
-        "amount": 22,
-        "exchangeRate": 0.922,
-        "amountUsd": 23.86,
-        "status": "estimado",
-        "notes": "Reserva horaria mañana",
-        "isGlobal": false
-      },
       {
         "id": "act-17",
         "date": "2026-12-14",
