@@ -1,0 +1,470 @@
+{
+  "app": "ViajeControl",
+  "version": 2,
+  "exportedAt": "2026-12-19T12:47:48.426Z",
+  "data": {
+    "version": 2,
+    "globalBudgetUsd": 2200,
+    "tripName": "Europa Invierno: Londres y París",
+    "startDate": "2026-12-09",
+    "endDate": "2026-12-18",
+    "budgetMode": "daily",
+    "defaultDailyBudgetUsd": 210,
+    "isClosed": false,
+    "closedAt": null,
+    "days": [
+      {
+        "date": "2026-12-09",
+        "dayNumber": 1,
+        "city": "Buenos Aires → Londres",
+        "dailyBudgetUsd": 480,
+        "notes": "Salida internacional desde Ezeiza",
+        "isClosed": false
+      },
+      {
+        "date": "2026-12-10",
+        "dayNumber": 2,
+        "city": "Londres",
+        "dailyBudgetUsd": 240,
+        "notes": "Llegada a Heathrow y check-in",
+        "isClosed": false
+      },
+      {
+        "date": "2026-12-11",
+        "dayNumber": 3,
+        "city": "Londres",
+        "dailyBudgetUsd": 170,
+        "notes": "Recorrido histórico y Támesis",
+        "isClosed": false
+      },
+      {
+        "date": "2026-12-12",
+        "dayNumber": 4,
+        "city": "Londres",
+        "dailyBudgetUsd": 165,
+        "notes": "Mercados y West End",
+        "isClosed": false
+      },
+      {
+        "date": "2026-12-13",
+        "dayNumber": 5,
+        "city": "Londres → París",
+        "dailyBudgetUsd": 260,
+        "notes": "Eurostar por la mañana",
+        "isClosed": false
+      },
+      {
+        "date": "2026-12-14",
+        "dayNumber": 6,
+        "city": "París",
+        "dailyBudgetUsd": 160,
+        "notes": "Museo del Louvre y Tullerías",
+        "isClosed": false
+      },
+      {
+        "date": "2026-12-15",
+        "dayNumber": 7,
+        "city": "París / Versalles",
+        "dailyBudgetUsd": 160,
+        "notes": "Excursión en tren RER",
+        "isClosed": false
+      },
+      {
+        "date": "2026-12-16",
+        "dayNumber": 8,
+        "city": "París",
+        "dailyBudgetUsd": 150,
+        "notes": "Torre Eiffel y Montmartre",
+        "isClosed": false
+      },
+      {
+        "date": "2026-12-17",
+        "dayNumber": 9,
+        "city": "París",
+        "dailyBudgetUsd": 165,
+        "notes": "Últimas compras y cena",
+        "isClosed": false
+      },
+      {
+        "date": "2026-12-18",
+        "dayNumber": 10,
+        "city": "París → Buenos Aires",
+        "dailyBudgetUsd": 250,
+        "notes": "Vuelo de regreso",
+        "isClosed": false
+      }
+    ],
+    "exchangeRates": [
+      {
+        "id": "rate-1",
+        "date": "2026-12-09",
+        "currency": "ARS",
+        "ratePerUsd": 1180
+      },
+      {
+        "id": "rate-2",
+        "date": "2026-12-09",
+        "currency": "GBP",
+        "ratePerUsd": 0.79
+      },
+      {
+        "id": "rate-3",
+        "date": "2026-12-09",
+        "currency": "EUR",
+        "ratePerUsd": 0.92
+      },
+      {
+        "id": "rate-4",
+        "date": "2026-12-10",
+        "currency": "GBP",
+        "ratePerUsd": 0.785
+      },
+      {
+        "id": "rate-5",
+        "date": "2026-12-11",
+        "currency": "GBP",
+        "ratePerUsd": 0.788
+      },
+      {
+        "id": "rate-6",
+        "date": "2026-12-12",
+        "currency": "GBP",
+        "ratePerUsd": 0.792
+      },
+      {
+        "id": "rate-7",
+        "date": "2026-12-13",
+        "currency": "EUR",
+        "ratePerUsd": 0.925
+      },
+      {
+        "id": "rate-8",
+        "date": "2026-12-14",
+        "currency": "EUR",
+        "ratePerUsd": 0.922
+      },
+      {
+        "id": "rate-9",
+        "date": "2026-12-15",
+        "currency": "EUR",
+        "ratePerUsd": 0.92
+      },
+      {
+        "id": "rate-10",
+        "date": "2026-12-18",
+        "currency": "ARS",
+        "ratePerUsd": 1195
+      }
+    ],
+    "categoryBudgets": {
+      "Vuelos": 850,
+      "Traslados en tren": 140,
+      "Traslados en bus": 60,
+      "Hotel": 750,
+      "Actividades": 220,
+      "Comidas": 280,
+      "Extras": 100
+    },
+    "activities": [
+      {
+        "id": "act-1",
+        "date": "2026-12-09",
+        "time": "15:30",
+        "category": "Traslados en bus",
+        "title": "Tienda León bus a Ezeiza",
+        "currency": "ARS",
+        "amount": 29500,
+        "exchangeRate": 1180,
+        "amountUsd": 25,
+        "status": "confirmado",
+        "notes": "Pagado en pesos argentinos por web"
+      },
+      {
+        "id": "act-2",
+        "date": "2026-12-09",
+        "time": "18:00",
+        "category": "Comidas",
+        "title": "Almuerzo/cena previa al embarque en Ezeiza",
+        "currency": "ARS",
+        "amount": 42480,
+        "exchangeRate": 1180,
+        "amountUsd": 36,
+        "status": "confirmado",
+        "notes": "Café y sándwiches"
+      },
+      {
+        "id": "act-3",
+        "date": "2026-12-09",
+        "time": "21:15",
+        "category": "Vuelos",
+        "title": "Vuelo ida Buenos Aires → Londres",
+        "currency": "USD",
+        "amount": 445,
+        "exchangeRate": 1,
+        "amountUsd": 445,
+        "status": "confirmado",
+        "notes": "Tarifa emitida · Reserva #BA982K"
+      },
+      {
+        "id": "act-4",
+        "date": "2026-12-10",
+        "time": "11:30",
+        "category": "Traslados en tren",
+        "title": "Heathrow Express → Paddington",
+        "currency": "GBP",
+        "amount": 25,
+        "exchangeRate": 0.785,
+        "amountUsd": 31.85,
+        "status": "confirmado",
+        "notes": "Ticket anticipado"
+      },
+      {
+        "id": "act-5",
+        "date": "2026-12-10",
+        "time": "14:00",
+        "category": "Hotel",
+        "title": "Hotel Kensington (4 noches Londres)",
+        "currency": "GBP",
+        "amount": 290,
+        "exchangeRate": 0.785,
+        "amountUsd": 369.43,
+        "status": "a_pagar",
+        "notes": "Reserva a pagar en mostrador · Podés confirmar o reemplazar tarifa"
+      },
+      {
+        "id": "act-6",
+        "date": "2026-12-10",
+        "time": "16:00",
+        "category": "Actividades",
+        "title": "Tour guiado a pie por Westminster",
+        "currency": "GBP",
+        "amount": 18,
+        "exchangeRate": 0.785,
+        "amountUsd": 22.93,
+        "status": "estimado",
+        "notes": "Punto de encuentro: Big Ben"
+      },
+      {
+        "id": "act-7",
+        "date": "2026-12-10",
+        "time": "20:30",
+        "category": "Comidas",
+        "title": "Cena pub tradicional The Churchill",
+        "currency": "GBP",
+        "amount": 28,
+        "exchangeRate": 0.785,
+        "amountUsd": 35.67,
+        "status": "confirmado",
+        "notes": "Fish & chips + bebida"
+      },
+      {
+        "id": "act-8",
+        "date": "2026-12-11",
+        "time": "10:00",
+        "category": "Actividades",
+        "title": "Visita Torre de Londres y Joyas de la Corona",
+        "currency": "GBP",
+        "amount": 34.8,
+        "exchangeRate": 0.788,
+        "amountUsd": 44.16,
+        "status": "confirmado",
+        "notes": "Confirmada (estimado previo GBP 36.00)"
+      },
+      {
+        "id": "act-9",
+        "date": "2026-12-11",
+        "time": "13:30",
+        "category": "Comidas",
+        "title": "Almuerzo y café en Covent Garden",
+        "currency": "GBP",
+        "amount": 31,
+        "exchangeRate": 0.788,
+        "amountUsd": 39.34,
+        "status": "confirmado",
+        "notes": ""
+      },
+      {
+        "id": "act-10",
+        "date": "2026-12-11",
+        "time": "17:30",
+        "category": "Actividades",
+        "title": "Crucero al atardecer por el Támesis",
+        "currency": "GBP",
+        "amount": 24,
+        "exchangeRate": 0.788,
+        "amountUsd": 30.46,
+        "status": "estimado",
+        "notes": "Muelle Westminster Pier"
+      },
+      {
+        "id": "act-11",
+        "date": "2026-12-12",
+        "time": "09:30",
+        "category": "Traslados en bus",
+        "title": "Pases diarios Bus Londres (Oyster)",
+        "currency": "GBP",
+        "amount": 11,
+        "exchangeRate": 0.792,
+        "amountUsd": 13.89,
+        "status": "confirmado",
+        "notes": ""
+      },
+      {
+        "id": "act-12",
+        "date": "2026-12-12",
+        "time": "13:00",
+        "category": "Comidas",
+        "title": "Degustación Borough Market",
+        "currency": "GBP",
+        "amount": 26,
+        "exchangeRate": 0.792,
+        "amountUsd": 32.83,
+        "status": "confirmado",
+        "notes": ""
+      },
+      {
+        "id": "act-13",
+        "date": "2026-12-12",
+        "time": "19:30",
+        "category": "Actividades",
+        "title": "Musical en West End",
+        "currency": "GBP",
+        "amount": 65,
+        "exchangeRate": 0.792,
+        "amountUsd": 82.07,
+        "status": "estimado",
+        "notes": "Buscar entradas descuento TKTS"
+      },
+      {
+        "id": "act-14",
+        "date": "2026-12-13",
+        "time": "09:00",
+        "category": "Traslados en tren",
+        "title": "Tren Eurostar Londres → París",
+        "currency": "EUR",
+        "amount": 92,
+        "exchangeRate": 0.925,
+        "amountUsd": 99.46,
+        "status": "confirmado",
+        "notes": "Asiento estándar coche 7"
+      },
+      {
+        "id": "act-15",
+        "date": "2026-12-13",
+        "time": "14:30",
+        "category": "Hotel",
+        "title": "Hotel Le Marais Boutique (5 noches París)",
+        "currency": "EUR",
+        "amount": 360,
+        "exchangeRate": 0.925,
+        "amountUsd": 389.19,
+        "status": "a_pagar",
+        "notes": "Cancelación gratis hasta 11 Dic · A pagar en check-in"
+      },
+      {
+        "id": "act-16",
+        "date": "2026-12-14",
+        "time": "09:30",
+        "category": "Actividades",
+        "title": "Entrada Museo del Louvre",
+        "currency": "EUR",
+        "amount": 22,
+        "exchangeRate": 0.922,
+        "amountUsd": 23.86,
+        "status": "estimado",
+        "notes": "Reserva horaria mañana"
+      },
+      {
+        "id": "act-17",
+        "date": "2026-12-14",
+        "time": "13:15",
+        "category": "Comidas",
+        "title": "Desayuno y bistró cerca del Louvre",
+        "currency": "EUR",
+        "amount": 38,
+        "exchangeRate": 0.922,
+        "amountUsd": 41.21,
+        "status": "confirmado",
+        "notes": ""
+      },
+      {
+        "id": "act-18",
+        "date": "2026-12-15",
+        "time": "09:00",
+        "category": "Traslados en tren",
+        "title": "Tren RER C ida y vuelta a Versalles",
+        "currency": "EUR",
+        "amount": 10,
+        "exchangeRate": 0.92,
+        "amountUsd": 10.87,
+        "status": "estimado",
+        "notes": ""
+      },
+      {
+        "id": "act-19",
+        "date": "2026-12-15",
+        "time": "10:30",
+        "category": "Actividades",
+        "title": "Palacio y Jardines de Versalles",
+        "currency": "EUR",
+        "amount": 32,
+        "exchangeRate": 0.92,
+        "amountUsd": 34.78,
+        "status": "estimado",
+        "notes": "Pasaporte completo"
+      },
+      {
+        "id": "act-20",
+        "date": "2026-12-16",
+        "time": "18:00",
+        "category": "Actividades",
+        "title": "Ascenso Torre Eiffel (cima)",
+        "currency": "EUR",
+        "amount": 35,
+        "exchangeRate": 0.92,
+        "amountUsd": 38.04,
+        "status": "estimado",
+        "notes": "Horario nocturno iluminado"
+      },
+      {
+        "id": "act-21",
+        "date": "2026-12-17",
+        "time": "20:30",
+        "category": "Comidas",
+        "title": "Cena despedida en Saint-Germain",
+        "currency": "EUR",
+        "amount": 55,
+        "exchangeRate": 0.92,
+        "amountUsd": 59.78,
+        "status": "estimado",
+        "notes": "Menú degustación"
+      },
+      {
+        "id": "act-22",
+        "date": "2026-12-18",
+        "time": "08:00",
+        "category": "Traslados en bus",
+        "title": "RoissyBus al aeropuerto Charles de Gaulle",
+        "currency": "EUR",
+        "amount": 16.6,
+        "exchangeRate": 0.92,
+        "amountUsd": 18.04,
+        "status": "estimado",
+        "notes": "Sale desde Ópera"
+      },
+      {
+        "id": "act-23",
+        "date": "2026-12-18",
+        "time": "11:45",
+        "category": "Vuelos",
+        "title": "Vuelo regreso París → Buenos Aires",
+        "currency": "USD",
+        "amount": 390,
+        "exchangeRate": 1,
+        "amountUsd": 390,
+        "status": "a_pagar",
+        "notes": "Reserva bloqueada · Confirmar pago o reemplazar si baja"
+      }
+    ]
+  }
+}
