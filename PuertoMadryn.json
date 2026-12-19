@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T13:42:55.720Z",
+  "exportedAt": "2026-12-19T13:43:30.849Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -106,6 +106,12 @@
         "date": "2027-01-20",
         "currency": "ARS",
         "ratePerUsd": 1660
+      },
+      {
+        "id": "rate-mxugwmq3-kb6b",
+        "date": "2027-01-21",
+        "currency": "ARS",
+        "ratePerUsd": 1660
       }
     ],
     "categoryBudgets": {
@@ -152,6 +158,20 @@
         "time": "21:00",
         "category": "Vuelos",
         "title": "Trelew (REL) - Aeroparque (AEP)",
+        "currency": "ARS",
+        "amount": 0,
+        "exchangeRate": 1660,
+        "amountUsd": 0,
+        "status": "confirmado",
+        "notes": "",
+        "isGlobal": true
+      },
+      {
+        "id": "act-mxugwmq3-23x2",
+        "date": "2027-01-21",
+        "time": "07:25",
+        "category": "Vuelos",
+        "title": "Aeroparque (AEP) - Rosario (ROS)",
         "currency": "ARS",
         "amount": 0,
         "exchangeRate": 1660,
