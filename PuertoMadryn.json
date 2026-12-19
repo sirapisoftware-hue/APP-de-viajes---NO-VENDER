@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T12:56:12.144Z",
+  "exportedAt": "2026-12-19T12:56:13.890Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -166,20 +166,6 @@
       "Extras": 100
     },
     "activities": [
-      {
-        "id": "act-19",
-        "date": "2026-12-15",
-        "time": "10:30",
-        "category": "Actividades",
-        "title": "Palacio y Jardines de Versalles",
-        "currency": "EUR",
-        "amount": 32,
-        "exchangeRate": 0.92,
-        "amountUsd": 34.78,
-        "status": "estimado",
-        "notes": "Pasaporte completo",
-        "isGlobal": false
-      },
       {
         "id": "act-20",
         "date": "2026-12-16",
