@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T13:43:30.849Z",
+  "exportedAt": "2026-12-19T13:44:26.054Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -112,6 +112,12 @@
         "date": "2027-01-21",
         "currency": "ARS",
         "ratePerUsd": 1660
+      },
+      {
+        "id": "rate-mxugxt5u-9bqp",
+        "date": "2027-01-13",
+        "currency": "ARS",
+        "ratePerUsd": 1660
       }
     ],
     "categoryBudgets": {
@@ -172,6 +178,20 @@
         "time": "07:25",
         "category": "Vuelos",
         "title": "Aeroparque (AEP) - Rosario (ROS)",
+        "currency": "ARS",
+        "amount": 0,
+        "exchangeRate": 1660,
+        "amountUsd": 0,
+        "status": "confirmado",
+        "notes": "",
+        "isGlobal": true
+      },
+      {
+        "id": "act-mxugxt5u-zqj9",
+        "date": "2027-01-13",
+        "time": "12:40",
+        "category": "Traslados en bus",
+        "title": "Trelew - Puerto Madryn",
         "currency": "ARS",
         "amount": 0,
         "exchangeRate": 1660,
