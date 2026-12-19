@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-19T13:48:09.060Z",
+  "exportedAt": "2026-12-19T13:51:51.559Z",
   "data": {
     "version": 2,
     "globalBudgetUsd": 2200,
@@ -226,6 +226,20 @@
         "amountUsd": 240.96,
         "status": "estimado",
         "notes": "18 visitas - 2 por día.\nMartes 12/01/27 al Miércoles 20/01/27.",
+        "isGlobal": true
+      },
+      {
+        "id": "act-mxuh7cvr-4124",
+        "date": "2027-01-13",
+        "time": "11:00",
+        "category": "Hotel",
+        "title": "Puerto Madryn",
+        "currency": "USD",
+        "amount": 189.14,
+        "exchangeRate": 1,
+        "amountUsd": 189.14,
+        "status": "a_pagar",
+        "notes": "",
         "isGlobal": true
       }
     ]
