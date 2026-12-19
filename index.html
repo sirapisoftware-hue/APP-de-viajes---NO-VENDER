@@ -554,6 +554,20 @@
           </label>
         </div>
 
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="actMapsUrl">Ubicación en Google Maps (opcional)</label>
+            <input type="url" id="actMapsUrl" class="input" inputmode="url" autocomplete="off" maxlength="2000"
+              placeholder="https://maps.app.goo.gl/… o https://www.google.com/maps/…" />
+            <small class="help-text" id="actMapsHint">Opcional. Pegá el enlace de "Compartir" de Google Maps.</small>
+          </div>
+          <div class="form-group">
+            <label for="actLocationLabel">Nombre del lugar (opcional)</label>
+            <input type="text" id="actLocationLabel" class="input" maxlength="120" placeholder="Ej: Ecocentro, Puerto Madryn" />
+            <small class="help-text">Se muestra en la tarjeta. Si lo dejás vacío, se toma del enlace cuando lo trae.</small>
+          </div>
+        </div>
+
         <div class="form-group">
           <label for="actNotes">Notas / Proveedor / Reserva (opcional)</label>
           <textarea id="actNotes" class="input" rows="2" placeholder="Código de reserva, punto de encuentro, condiciones..."></textarea>
@@ -852,6 +866,26 @@
     </div>
   </div>
 
+  <!-- MODAL: VER MAPA (vista previa de Google Maps) -->
+  <div id="mapModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+    <div class="modal-card modal-map">
+      <div class="modal-header">
+        <h3 id="mapModalTitle">📍 Ubicación</h3>
+        <button type="button" class="btn-close" data-close-modal="mapModal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="mapFrame" class="map-frame hidden" title="Mapa" loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+        <p class="help-text map-note" id="mapModalNote"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="mapModal">Cerrar</button>
+        <a id="mapOpenExternal" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">Abrir en Google Maps ↗</a>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: CONFIRMACIÓN GENÉRICA -->
   <div id="confirmDialogModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmDialogTitle">
     <div class="modal-card modal-sm">
@@ -872,10 +906,11 @@
   <!-- TOAST -->
   <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
 
-  <script src="seed.js?v=10"></script>
-  <script src="fx.js?v=10"></script>
-  <script src="budget.js?v=10"></script>
-  <script src="pdf-export.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="seed.js?v=11"></script>
+  <script src="fx.js?v=11"></script>
+  <script src="maps.js?v=11"></script>
+  <script src="budget.js?v=11"></script>
+  <script src="pdf-export.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

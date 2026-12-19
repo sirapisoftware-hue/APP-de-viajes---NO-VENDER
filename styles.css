@@ -2046,3 +2046,46 @@ input[readonly].input {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* UBICACIÓN OPCIONAL (GOOGLE MAPS) */
+.act-location {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.act-location-label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.map-btn {
+  white-space: nowrap;
+}
+
+.modal-card.modal-map {
+  max-width: 760px;
+}
+
+.map-frame {
+  display: block;
+  width: 100%;
+  height: min(60vh, 460px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+}
+
+.map-frame.hidden {
+  display: none;
+}
+
+.map-note {
+  margin-top: 8px;
+}
+
+a.btn {
+  text-decoration: none;
+}

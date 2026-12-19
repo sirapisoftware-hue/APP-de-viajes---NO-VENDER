@@ -26,6 +26,7 @@
   } = window.ViajeSeed;
   const { STATUS, countsAsSpending, isGlobalActivity, computeTripBudget } = window.ViajeBudget;
   const Fx = window.ViajeFx;
+  const Maps = window.ViajeMaps;
   let fxRefreshRunning = null;
   let fxLastError = null;
 
@@ -426,7 +427,6 @@
     const merged = { version: 2 };
 
     [
-      'globalBudget',
       'fxArsType',
       'tripName',
       'startDate',
@@ -447,8 +447,13 @@
       merged.categoryBudgets[k] = mergeValue(bCat[k], lCat[k], rCat[k], hasBase);
     });
 
-    // Si el presupuesto global no se pudo combinar (copias anteriores sin moneda), se usa el monto en USD
-    if (!merged.globalBudget) merged.globalBudgetUsd = mergeValue(b.globalBudgetUsd, local.globalBudgetUsd, remote.globalBudgetUsd, hasBase);
+    // Presupuesto global: monto y moneda se combinan juntos (nunca el monto de un dispositivo con la moneda del otro)
+    const budgetPair = mergeValue(hasBase ? readGlobalBudgetPair(b) : undefined, readGlobalBudgetPair(local), readGlobalBudgetPair(remote), hasBase);
+    if (budgetPair) {
+      merged.globalBudgetAmount = budgetPair.amount;
+      merged.globalBudgetCurrency = budgetPair.currency;
+    }
+    merged.globalBudgetUsd = local.globalBudgetUsd;
     // Cotizaciones online: gana la caché más reciente (no es un cambio del usuario)
     merged.fx = Fx.newerFx(local.fx, remote.fx);
 
@@ -714,6 +719,9 @@
         status,
         notes,
         isGlobal: a.isGlobal === true,
+        // Ubicación opcional: enlace de Google Maps validado y nombre del lugar
+        ...(Maps.sanitizeMapsUrl(a.mapsUrl) ? { mapsUrl: Maps.sanitizeMapsUrl(a.mapsUrl) } : {}),
+        ...(Maps.cleanLabel(a.locationLabel) ? { locationLabel: Maps.cleanLabel(a.locationLabel) } : {}),
         ...lock,
         ...(status === 'suspendido' && prevStatus ? { statusBeforeSuspend: prevStatus } : {})
       };
@@ -762,19 +770,18 @@
       globalBudgetUsd = sumDays > 0 ? sumDays : Number(s.defaultDailyBudgetUsd || 150) * Math.max(1, days.length);
     }
 
-    // Presupuesto global con su moneda. Versiones anteriores: el monto en USD.
-    let globalBudget = null;
-    if (s.globalBudget && typeof s.globalBudget === 'object' && Number.isFinite(Number(s.globalBudget.amount))) {
-      globalBudget = { amount: round2(Math.max(0, Number(s.globalBudget.amount))), currency: Fx.normalizeCurrency(s.globalBudget.currency) };
-    } else {
-      globalBudget = { amount: round2(Math.max(0, globalBudgetUsd)), currency: 'USD' };
-    }
+    // Presupuesto global inicial en su moneda (globalBudgetAmount + globalBudgetCurrency).
+    // Versiones anteriores: globalBudget { amount, currency } o solo el monto en USD.
+    const budgetPair = readGlobalBudgetPair(s) || { amount: round2(Math.max(0, globalBudgetUsd)), currency: 'USD' };
     const fxArsType = Fx.isValidArsType(s.fxArsType) ? s.fxArsType : Fx.DEFAULT_ARS_TYPE;
 
     return applyFx({
-      version: 3,
-      globalBudget,
-      // Derivado de globalBudget con la cotización vigente (lo recalcula applyFx)
+      version: 4,
+      globalBudgetAmount: budgetPair.amount,
+      globalBudgetCurrency: budgetPair.currency,
+      // Copia para dispositivos con la versión anterior de la app (la escribe applyFx)
+      globalBudget: { amount: budgetPair.amount, currency: budgetPair.currency },
+      // Monto global en USD (unidad base del motor), con la cotización vigente (lo recalcula applyFx)
       globalBudgetUsd: round2(Math.max(0, globalBudgetUsd)),
       fxArsType,
       fx: Fx.normalizeFx(s.fx, fxArsType),
@@ -804,6 +811,41 @@
     };
   }
 
+  // ---------- PRESUPUESTO GLOBAL ----------
+  // Lee el monto global inicial con su moneda, de cualquier versión de los datos
+  function readGlobalBudgetPair(s) {
+    if (!s || typeof s !== 'object') return null;
+    const num = (v) => (v != null && v !== '' && Number.isFinite(Number(v)) ? round2(Math.max(0, Number(v))) : null);
+    if (num(s.globalBudgetAmount) != null) return { amount: num(s.globalBudgetAmount), currency: Fx.normalizeCurrency(s.globalBudgetCurrency) };
+    if (s.globalBudget && typeof s.globalBudget === 'object' && num(s.globalBudget.amount) != null) {
+      return { amount: num(s.globalBudget.amount), currency: Fx.normalizeCurrency(s.globalBudget.currency) };
+    }
+    if (num(s.globalBudgetUsd) != null) return { amount: num(s.globalBudgetUsd), currency: 'USD' };
+    return null;
+  }
+
+  function globalBudgetOf(s) {
+    const src = s || state;
+    return { amount: Number(src.globalBudgetAmount) || 0, currency: Fx.normalizeCurrency(src.globalBudgetCurrency) };
+  }
+
+  // Cambia el monto global (en su moneda) y recalcula su equivalente en USD
+  function setGlobalBudget(s, amount, currency) {
+    s.globalBudgetAmount = round2(Math.max(0, Number(amount) || 0));
+    s.globalBudgetCurrency = Fx.normalizeCurrency(currency);
+    s.globalBudget = { amount: s.globalBudgetAmount, currency: s.globalBudgetCurrency };
+    s.globalBudgetUsd = Fx.resolveGlobalBudgetUsd(globalBudgetOf(s), fxContext(s)).amountUsd;
+  }
+
+  // Pasa un monto de una moneda a otra con la cotización vigente (para los formularios de presupuesto)
+  function convertBudgetValue(value, from, to) {
+    if (from === to) return value;
+    const ctx = fxContext();
+    const usd = Fx.resolveGlobalBudgetUsd({ amount: value, currency: from }, ctx).amountUsd;
+    const rate = Fx.resolveCurrentRate(to, ctx).rate;
+    return to === 'ARS' ? Math.round(usd * rate) : round2(usd * rate);
+  }
+
   /*
    * Recalcula los montos que dependen de la cotización (amountUsd, exchangeRate, amountArs) y aplica
    * las reglas de congelamiento de fx.js. No se llama al dibujar: solo al cargar, al guardar un cambio
@@ -813,12 +855,13 @@
     if (!s) return s;
     if (!s.fxArsType || !Fx.isValidArsType(s.fxArsType)) s.fxArsType = Fx.DEFAULT_ARS_TYPE;
     if (!s.fx || typeof s.fx !== 'object') s.fx = Fx.emptyFx(s.fxArsType);
-    if (!s.globalBudget || typeof s.globalBudget !== 'object') {
-      s.globalBudget = { amount: round2(Number(s.globalBudgetUsd) || 0), currency: 'USD' };
-    }
+    const pair = readGlobalBudgetPair(s) || { amount: 0, currency: 'USD' };
+    s.globalBudgetAmount = pair.amount;
+    s.globalBudgetCurrency = pair.currency;
+    s.globalBudget = { amount: pair.amount, currency: pair.currency };
     const ctx = fxContext(s);
     s.activities = Fx.reconcileActivities(Array.isArray(s.activities) ? s.activities : [], ctx);
-    s.globalBudgetUsd = Fx.resolveGlobalBudgetUsd(s.globalBudget, ctx).amountUsd;
+    s.globalBudgetUsd = Fx.resolveGlobalBudgetUsd(pair, ctx).amountUsd;
     return s;
   }
 
@@ -997,7 +1040,7 @@
 
     // Presupuesto diario, repartos y saldo global: todo sale de la función pura de budget.js
     const budget = computeTripBudget({
-      globalBudget: state.globalBudget,
+      globalBudget: globalBudgetOf(state),
       days: state.days,
       activities: state.activities,
       fx: state.fx,
@@ -1547,6 +1590,7 @@
                     </button>
                     ${cat.icon} ${escapeHtml(act.title)}
                   </div>
+                  ${locationLineHtml(act)}
                   ${isGlobal ? `<div class="cal-global-tag">🌐 Global · no cuenta en el día</div>` : ''}
                   <div class="cal-item-meta">
                     <span class="badge-inline ${statusBadgeClass(act.status)}">
@@ -1681,6 +1725,7 @@
                   <strong class="num">${act.currency === 'USD' ? fmtUsd(act.amountUsd) : `${fmtOrig(act.amount, act.currency)} (${fmtUsd(act.amountUsd)})`}</strong>
                 </div>
                 ${act.notes ? `<div class="help-text">${escapeHtml(act.notes)}</div>` : ''}
+                ${locationLineHtml(act)}
                 ${isGlobal ? `<div class="cal-global-tag">🌐 Global · se descuenta del monto global, no del día</div>` : ''}
                 <div class="cal-item-meta">
                   <span class="badge-inline ${statusBadgeClass(act.status)}">${statusLabel(act.status)}</span>
@@ -1828,7 +1873,7 @@
         if (currency !== 'all' && a.currency !== currency) return false;
         if (dayFilter !== 'all' && a.date !== dayFilter) return false;
         if (search) {
-          const hay = `${a.title} ${a.notes || ''} ${a.category}`.toLowerCase();
+          const hay = `${a.title} ${a.notes || ''} ${a.category} ${a.locationLabel || ''}`.toLowerCase();
           if (!hay.includes(search)) return false;
         }
         return true;
@@ -1892,6 +1937,7 @@
             <td>
               <div style="font-weight:600">${escapeHtml(act.title)}</div>
               ${act.notes ? `<div class="help-text">${escapeHtml(act.notes)}</div>` : ''}
+              ${locationLineHtml(act)}
             </td>
             <td>
               <span class="cat-badge">${catObj.icon} ${escapeHtml(act.category)}</span>
@@ -1946,6 +1992,73 @@
         `;
       })
       .join('');
+  }
+
+  // ---------- UBICACIÓN (GOOGLE MAPS) ----------
+  function mapButtonHtml(act) {
+    if (!act.mapsUrl) return '';
+    return `<button type="button" class="btn btn-xs btn-outline map-btn" data-action="view-map" data-id="${act.id}" title="Ver la ubicación en Google Maps">🗺️ Ver mapa</button>`;
+  }
+
+  // Línea de ubicación para tarjetas y filas: nombre del lugar + botón "Ver mapa"
+  function locationLineHtml(act) {
+    if (!act.mapsUrl && !act.locationLabel) return '';
+    return `<div class="act-location">${act.locationLabel ? `<span class="act-location-label">📍 ${escapeHtml(act.locationLabel)}</span>` : ''}${mapButtonHtml(act)}</div>`;
+  }
+
+  // Vista previa del mapa en un modal; si no se puede embeber, se ofrece abrirlo en una pestaña nueva
+  function openMapModal(activityId) {
+    const act = state.activities.find((a) => a.id === activityId);
+    if (!act || !act.mapsUrl) return;
+    const info = Maps.parseMapsUrl(act.mapsUrl, act.locationLabel);
+    if (!info.valid) {
+      showToast('El enlace de Google Maps guardado no es válido', 'danger');
+      return;
+    }
+    document.getElementById('mapModalTitle').textContent = act.locationLabel ? `📍 ${act.locationLabel}` : `📍 ${act.title}`;
+    const link = document.getElementById('mapOpenExternal');
+    link.href = info.url;
+    const frame = document.getElementById('mapFrame');
+    const note = document.getElementById('mapModalNote');
+    if (info.embedUrl) {
+      frame.src = info.embedUrl;
+      frame.title = `Mapa de ${act.locationLabel || act.title}`;
+      frame.classList.remove('hidden');
+      note.textContent = info.approximate
+        ? `Vista aproximada: se busca "${act.locationLabel}" porque este enlace ${info.kind === 'short' ? 'es corto' : 'no se puede previsualizar'}. Para la ubicación exacta, abrilo en Google Maps.`
+        : 'Vista previa de Google Maps. Si no carga, abrí el enlace en Google Maps.';
+    } else {
+      frame.removeAttribute('src');
+      frame.classList.add('hidden');
+      note.textContent = info.kind === 'short'
+        ? 'Los enlaces cortos de Google Maps no se pueden previsualizar. Cargá el nombre de la ubicación en la actividad para ver una vista aproximada, o abrilo en Google Maps.'
+        : 'Este enlace no se puede previsualizar (por ejemplo, un recorrido). Abrilo en Google Maps.';
+    }
+    openModal('mapModal');
+  }
+
+  // Ayuda en vivo bajo el campo del enlace en el formulario de actividad
+  function updateActivityMapsHint() {
+    const raw = document.getElementById('actMapsUrl').value;
+    const label = document.getElementById('actLocationLabel').value;
+    const hint = document.getElementById('actMapsHint');
+    const info = Maps.parseMapsUrl(raw, label);
+    hint.classList.remove('text-danger', 'text-success');
+    if (info.empty) {
+      hint.textContent = 'Opcional. Pegá el enlace de "Compartir" de Google Maps.';
+    } else if (!info.valid) {
+      hint.textContent = `⚠️ ${info.error}`;
+      hint.classList.add('text-danger');
+    } else if (info.embedUrl && !info.approximate) {
+      hint.textContent = '✓ Enlace de Google Maps válido: tendrá vista previa.';
+      hint.classList.add('text-success');
+    } else if (info.approximate) {
+      hint.textContent = '✓ Enlace válido. La vista previa será aproximada, buscando el nombre de la ubicación.';
+      hint.classList.add('text-success');
+    } else {
+      hint.textContent = '✓ Enlace válido. Se abrirá en Google Maps (cargá el nombre de la ubicación para tener vista aproximada).';
+      hint.classList.add('text-success');
+    }
   }
 
   // Etiqueta del origen de la cotización de una actividad (congelada, manual o vigente)
@@ -2157,7 +2270,9 @@
     document.getElementById('cfgEndDate').value = state.endDate;
     document.getElementById('cfgDayCount').value = Math.max(1, state.days.length || diffDaysInclusive(state.startDate, state.endDate));
     document.getElementById('cfgBudgetMode').value = state.budgetMode;
-    document.getElementById('cfgBudgetCurrency').value = (state.globalBudget && state.globalBudget.currency) || 'USD';
+    const cfgCur = document.getElementById('cfgBudgetCurrency');
+    cfgCur.value = state.globalBudgetCurrency || 'USD';
+    cfgCur.dataset.prev = cfgCur.value;
     updateConfigBudgetLabel();
 
     document.getElementById('btnRemoveDay').disabled = state.days.length <= 1;
@@ -2218,6 +2333,7 @@
                       </span>
                     </div>
                     <div class="row-actions" style="align-items:center;">
+                      ${mapButtonHtml(act)}
                       <span class="help-text num">${fmtUsd(act.amountUsd)}</span>
                       ${
                         !isConf
@@ -2257,24 +2373,24 @@
 
   // Monto global en su moneda: total o por día según el modo
   function globalBudgetFormValue(mode) {
-    const total = round2((state.globalBudget && state.globalBudget.amount) || 0);
+    const total = round2(state.globalBudgetAmount || 0);
     return mode === 'total' ? total : round2(total / Math.max(1, state.days.length));
   }
 
-  function updateConfigBudgetLabel() {
+  function updateConfigBudgetLabel(keepValue) {
     const mode = document.getElementById('cfgBudgetMode').value;
     const input = document.getElementById('cfgBudgetValue');
     const label = document.getElementById('cfgBudgetValueLabel');
     const cur = document.getElementById('cfgBudgetCurrency').value || 'USD';
     const curLabel = cur === 'BRL' ? 'BRL (R$)' : cur;
-    const savedCur = (state.globalBudget && state.globalBudget.currency) || 'USD';
     if (mode === 'total') {
       label.textContent = `Presupuesto total del viaje (${curLabel})`;
     } else {
       label.textContent = `Presupuesto diario base (${curLabel}/día) · total = diario × días`;
     }
-    // Si se cambia de moneda, el número se vuelve a escribir: no se convierte solo
-    if (cur === savedCur) input.value = globalBudgetFormValue(mode);
+    if (keepValue === true) return;
+    const saved = globalBudgetFormValue(mode);
+    input.value = cur === (state.globalBudgetCurrency || 'USD') ? saved : convertBudgetValue(saved, state.globalBudgetCurrency || 'USD', cur);
   }
 
   // ---------- CIERRE Y PDF ----------
@@ -2440,6 +2556,13 @@
 
   function closeModal(id) {
     document.getElementById(id).classList.add('hidden');
+    if (id === 'mapModal') stopMapPreview();
+  }
+
+  // Al cerrar el mapa se descarga el iframe (deja de consumir datos)
+  function stopMapPreview() {
+    const frame = document.getElementById('mapFrame');
+    if (frame) frame.removeAttribute('src');
   }
 
   function populateCategorySelect(selectEl, selected) {
@@ -2468,6 +2591,9 @@
       document.getElementById('actSaveRate').checked = true;
       document.getElementById('actManualRate').checked = false;
       document.getElementById('actIsGlobal').checked = false;
+      document.getElementById('actMapsUrl').value = '';
+      document.getElementById('actLocationLabel').value = '';
+      updateActivityMapsHint();
       syncActivityCurrencyUi(true);
     } else {
       const act = state.activities.find((a) => a.id === activityId);
@@ -2488,6 +2614,9 @@
       document.getElementById('actNotes').value = act.notes || '';
       document.getElementById('actSaveRate').checked = false;
       document.getElementById('actIsGlobal').checked = act.isGlobal === true;
+      document.getElementById('actMapsUrl').value = act.mapsUrl || '';
+      document.getElementById('actLocationLabel').value = act.locationLabel || '';
+      updateActivityMapsHint();
 
       if (effectiveMode === 'replace') {
         document.getElementById('activityModalTitle').textContent = 'Reemplazar Tarifa / Cambiar Reserva';
@@ -2715,6 +2844,7 @@
               ${act.isGlobal ? '<span class="badge-inline badge-global">🌐 Global</span>' : ''}
             </div>
             <div class="row-actions">
+              ${mapButtonHtml(act)}
               ${
                 !isConf && act.status !== STATUS.SUSPENDIDO
                   ? `<button type="button" class="btn btn-xs btn-success-soft" data-action="confirm-activity" data-id="${act.id}">✓ Confirmar</button>`
@@ -2817,7 +2947,10 @@
     });
     document.querySelectorAll('.modal-backdrop').forEach((bg) => {
       bg.addEventListener('click', (e) => {
-        if (e.target === bg) bg.classList.add('hidden');
+        if (e.target === bg) {
+          bg.classList.add('hidden');
+          if (bg.id === 'mapModal') stopMapPreview();
+        }
       });
     });
 
@@ -2894,15 +3027,27 @@
       const modeSelect = document.getElementById('gbMode');
       modeSelect.value = mode;
       modeSelect.dataset.prev = mode;
-      const gb = state.globalBudget || { amount: state.globalBudgetUsd || 0, currency: 'USD' };
-      document.getElementById('gbCurrency').value = gb.currency;
+      const gb = globalBudgetOf(state);
+      const curSelect = document.getElementById('gbCurrency');
+      curSelect.value = gb.currency;
+      curSelect.dataset.prev = gb.currency;
       const current = round2(gb.amount || 0);
       document.getElementById('gbValue').value = mode === 'total' ? current : round2(current / days);
       updateGlobalBudgetPreview();
       openModal('globalBudgetModal');
     });
 
-    document.getElementById('gbCurrency').addEventListener('change', updateGlobalBudgetPreview);
+    // Al cambiar de moneda, el monto se convierte con la cotización vigente para que represente lo mismo
+    document.getElementById('gbCurrency').addEventListener('change', (e) => {
+      const select = e.target;
+      const input = document.getElementById('gbValue');
+      const value = Number(String(input.value || '').replace(',', '.'));
+      if (Number.isFinite(value) && select.dataset.prev && select.dataset.prev !== select.value) {
+        input.value = convertBudgetValue(value, select.dataset.prev, select.value);
+      }
+      select.dataset.prev = select.value;
+      updateGlobalBudgetPreview();
+    });
 
     // Al cambiar de "total" a "por día" (o al revés) se convierte el monto para que represente lo mismo
     document.getElementById('gbMode').addEventListener('change', (e) => {
@@ -2928,8 +3073,7 @@
       }
       const days = Math.max(1, state.days.length);
       state.budgetMode = form.mode;
-      state.globalBudget = { amount: form.total, currency: form.currency };
-      state.globalBudgetUsd = Fx.resolveGlobalBudgetUsd(state.globalBudget, fxContext()).amountUsd;
+      setGlobalBudget(state, form.total, form.currency);
       state.defaultDailyBudgetUsd = round2(state.globalBudgetUsd / days);
       saveState();
       renderAll();
@@ -3373,6 +3517,10 @@
       }
       if (action === 'add-activity-date' && guardClosedDay(date)) return;
 
+      if (action === 'view-map') {
+        openMapModal(id);
+        return;
+      }
       if (action === 'close-day') setDayClosed(date, true);
       else if (action === 'open-day') setDayClosed(date, false);
       else if (action === 'suspend-activity' || action === 'reactivate-activity') {
@@ -3492,6 +3640,8 @@
     document.getElementById('actAmount').addEventListener('input', updateActivityUsdPreview);
     document.getElementById('actRate').addEventListener('input', updateActivityUsdPreview);
     document.getElementById('actManualRate').addEventListener('change', () => syncActivityCurrencyUi(false));
+    document.getElementById('actMapsUrl').addEventListener('input', updateActivityMapsHint);
+    document.getElementById('actLocationLabel').addEventListener('input', updateActivityMapsHint);
     document.getElementById('actStatus').addEventListener('change', () => syncActivityCurrencyUi(false));
 
     document.getElementById('activityForm').addEventListener('submit', (e) => {
@@ -3510,6 +3660,22 @@
       let notes = document.getElementById('actNotes').value.trim();
       const isGlobal = document.getElementById('actIsGlobal').checked;
       const isPaid = status === STATUS.CONFIRMADO;
+      // Ubicación opcional: solo enlaces http(s) de Google Maps
+      const mapsInfo = Maps.parseMapsUrl(document.getElementById('actMapsUrl').value);
+      if (!mapsInfo.empty && !mapsInfo.valid) {
+        showToast(`Enlace de mapa: ${mapsInfo.error}`, 'danger');
+        document.getElementById('actMapsUrl').focus();
+        return;
+      }
+      const mapsUrl = mapsInfo.valid ? mapsInfo.url : '';
+      // Si no se escribió el nombre del lugar, se toma el del enlace (cuando lo trae)
+      const locationLabel = Maps.cleanLabel(document.getElementById('actLocationLabel').value) || (mapsInfo.valid ? mapsInfo.suggestedLabel : '');
+      const setLocation = (target) => {
+        if (mapsUrl) target.mapsUrl = mapsUrl;
+        else delete target.mapsUrl;
+        if (locationLabel) target.locationLabel = locationLabel;
+        else delete target.locationLabel;
+      };
 
       if (amount < 0 || !(exchangeRate > 0)) {
         showToast('Ingresá un monto y cotización válidos', 'danger');
@@ -3570,6 +3736,7 @@
           isGlobal
         };
         setPaymentLock(created, lockFor(created));
+        setLocation(created);
         state.activities.push(created);
         showToast('Actividad / reserva guardada', 'success');
       } else {
@@ -3597,6 +3764,7 @@
           act.amountUsd = amountUsd;
           act.notes = notes;
           setPaymentLock(act, lockFor(act));
+          setLocation(act);
           showToast(mode === 'replace' ? 'Tarifa reemplazada correctamente' : 'Actividad actualizada', 'success');
         }
       }
@@ -3756,8 +3924,18 @@
     });
 
     // Configuración del viaje y sincronización de cantidad de días
-    document.getElementById('cfgBudgetMode').addEventListener('change', updateConfigBudgetLabel);
-    document.getElementById('cfgBudgetCurrency').addEventListener('change', updateConfigBudgetLabel);
+    document.getElementById('cfgBudgetMode').addEventListener('change', () => updateConfigBudgetLabel());
+    // Al cambiar de moneda, el monto escrito se convierte con la cotización vigente
+    document.getElementById('cfgBudgetCurrency').addEventListener('change', (e) => {
+      const select = e.target;
+      const input = document.getElementById('cfgBudgetValue');
+      const value = Number(input.value);
+      if (input.value !== '' && Number.isFinite(value) && select.dataset.prev && select.dataset.prev !== select.value) {
+        input.value = convertBudgetValue(value, select.dataset.prev, select.value);
+      }
+      select.dataset.prev = select.value;
+      updateConfigBudgetLabel(true);
+    });
 
     document.getElementById('cfgDayCount').addEventListener('input', () => {
       const start = document.getElementById('cfgStartDate').value;
@@ -3785,7 +3963,7 @@
 
     function commitTripRangeChange(params) {
       const { tripName, startDate, endDate, budgetMode, budgetValue, shouldOverwriteDays, removeOutOfRange } = params;
-      const budgetCurrency = Fx.normalizeCurrency(params.budgetCurrency || (state.globalBudget && state.globalBudget.currency));
+      const budgetCurrency = Fx.normalizeCurrency(params.budgetCurrency || state.globalBudgetCurrency);
       const existingMap = {};
       state.days.forEach((d) => {
         existingMap[d.date] = shouldOverwriteDays ? { city: d.city, notes: d.notes, isClosed: d.isClosed } : d;
@@ -3794,11 +3972,7 @@
       const tempDays = buildDaysRange(startDate, endDate, 0, null);
       const numDays = Math.max(1, tempDays.length);
       // Monto global (en su moneda): en modo total es el valor ingresado; en modo diario, diario × días
-      state.globalBudget = {
-        amount: budgetMode === 'total' ? round2(budgetValue) : round2(budgetValue * numDays),
-        currency: budgetCurrency
-      };
-      state.globalBudgetUsd = Fx.resolveGlobalBudgetUsd(state.globalBudget, fxContext()).amountUsd;
+      setGlobalBudget(state, budgetMode === 'total' ? round2(budgetValue) : round2(budgetValue * numDays), budgetCurrency);
       const dailyBase = round2(state.globalBudgetUsd / numDays);
 
       state.tripName = tripName;
@@ -3899,7 +4073,7 @@
 
       const prevBudgetVal = globalBudgetFormValue(state.budgetMode);
       const budgetChanged =
-        Math.abs(budgetValue - prevBudgetVal) > 0.01 || budgetMode !== state.budgetMode || budgetCurrency !== ((state.globalBudget && state.globalBudget.currency) || 'USD');
+        Math.abs(budgetValue - prevBudgetVal) > 0.01 || budgetMode !== state.budgetMode || budgetCurrency !== (state.globalBudgetCurrency || 'USD');
       const shouldOverwriteDays = resetAllDays || budgetChanged;
 
       const outAct = state.activities.filter((x) => x.date < startDate || x.date > endDate).length;
