@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-20T13:25:10.949Z",
+  "exportedAt": "2026-12-20T13:35:26.565Z",
   "data": {
     "version": 4,
     "globalBudgetAmount": 2000,
@@ -437,14 +437,14 @@
         "date": "2027-01-17",
         "time": "",
         "category": "Actividades",
-        "title": "Alavista (DEFINIR CUÁL)",
+        "title": "Alavista - Explorando el golfo",
         "currency": "ARS",
         "amount": 300000,
         "manualRate": 1660,
         "exchangeRate": 1660,
         "amountUsd": 180.72,
         "status": "estimado",
-        "notes": "Delfines (2h) o Explorando el golfo (3h)",
+        "notes": "Explorando el golfo (3h)",
         "isGlobal": false,
         "amountArs": 300000,
         "fxRateSource": "manual"
