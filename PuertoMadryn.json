@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-20T13:35:26.565Z",
+  "exportedAt": "2026-12-20T13:35:45.665Z",
   "data": {
     "version": 4,
     "globalBudgetAmount": 2000,
@@ -420,7 +420,7 @@
         "date": "2027-01-16",
         "time": "08:00",
         "category": "Actividades",
-        "title": "Ualan Tour",
+        "title": "Ualan Tour - Península Valdés",
         "currency": "ARS",
         "amount": 360000,
         "manualRate": 1660,
