@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-20T13:12:10.157Z",
+  "exportedAt": "2026-12-20T13:18:25.865Z",
   "data": {
     "version": 4,
     "globalBudgetAmount": 2000,
@@ -456,14 +456,14 @@
         "category": "Actividades",
         "title": "Ualan Tour",
         "currency": "ARS",
-        "amount": 300000,
+        "amount": 200000,
         "manualRate": 1660,
         "exchangeRate": 1660,
-        "amountUsd": 180.72,
+        "amountUsd": 120.48,
         "status": "estimado",
         "notes": "Kayak Costero.\n\nDuración: 3 h.\n\nBase:",
         "isGlobal": false,
-        "amountArs": 300000,
+        "amountArs": 200000,
         "fxRateSource": "manual"
       }
     ]
