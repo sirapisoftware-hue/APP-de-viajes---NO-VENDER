@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-20T13:35:45.665Z",
+  "exportedAt": "2026-12-20T13:36:15.561Z",
   "data": {
     "version": 4,
     "globalBudgetAmount": 2000,
@@ -380,7 +380,7 @@
         "date": "2027-01-14",
         "time": "06:00",
         "category": "Actividades",
-        "title": "Animal Travel",
+        "title": "Animal Travel - Punta Tombo",
         "currency": "ARS",
         "amount": 390000,
         "manualRate": 1660,
