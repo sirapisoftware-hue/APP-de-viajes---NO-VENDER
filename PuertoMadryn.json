@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-21T02:55:49.152Z",
+  "exportedAt": "2026-12-22T12:31:04.583Z",
   "data": {
     "version": 4,
     "globalBudgetAmount": 2000,
@@ -14,12 +14,12 @@
     "fxArsType": "oficial",
     "fx": {
       "ratesPerUsd": {
-        "ARS": 1650,
-        "EUR": 0.936057,
-        "BRL": 5.676671,
-        "GBP": 0.782327
+        "ARS": 1655,
+        "EUR": 0.934632,
+        "BRL": 5.674338,
+        "GBP": 0.782516
       },
-      "fetchedAt": "2026-12-21T02:55:46.942Z",
+      "fetchedAt": "2026-12-22T12:31:02.613Z",
       "arsType": "oficial",
       "sources": {
         "ARS": "dolarapi:oficial",
@@ -355,7 +355,7 @@
         "isGlobal": true,
         "mapsUrl": "https://maps.app.goo.gl/BXiVsV3gneqU8p9EA",
         "locationLabel": "Departamento en Puerto Madryn",
-        "amountArs": 312081,
+        "amountArs": 313026.7,
         "fxRateSource": "usd"
       },
       {
@@ -372,7 +372,7 @@
         "status": "a_pagar",
         "notes": "Check-in: 16.00 h - 17.00 h.\nDirección: Mathews A. 50, 9100 Trelew, Argentina.\nCheck-out: 11.00 h - 12.00 h (13/01/27).",
         "isGlobal": true,
-        "amountArs": 66825,
+        "amountArs": 67027.5,
         "fxRateSource": "usd"
       },
       {
