@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-23T02:02:49.195Z",
+  "exportedAt": "2026-12-23T22:45:28.199Z",
   "data": {
     "version": 4,
     "globalBudgetAmount": 2000,
@@ -19,7 +19,7 @@
         "BRL": 5.658796,
         "GBP": 0.781844
       },
-      "fetchedAt": "2026-12-23T02:02:47.237Z",
+      "fetchedAt": "2026-12-23T22:45:26.124Z",
       "arsType": "oficial",
       "sources": {
         "ARS": "dolarapi:oficial",
