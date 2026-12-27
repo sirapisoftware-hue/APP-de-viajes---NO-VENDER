@@ -1,7 +1,7 @@
 {
   "app": "ViajeControl",
   "version": 2,
-  "exportedAt": "2026-12-27T19:18:18.153Z",
+  "exportedAt": "2026-12-27T19:19:34.365Z",
   "data": {
     "version": 4,
     "globalBudgetAmount": 2000,
@@ -329,14 +329,14 @@
         "category": "Extras",
         "title": "Kitty",
         "currency": "ARS",
-        "amount": 400000,
+        "amount": 306000,
         "manualRate": 1660,
         "exchangeRate": 1660,
-        "amountUsd": 240.96,
+        "amountUsd": 184.34,
         "status": "estimado",
         "notes": "18 visitas - 2 por día.\nMartes 12/01/27 al Miércoles 20/01/27.",
         "isGlobal": true,
-        "amountArs": 400000,
+        "amountArs": 306000,
         "fxRateSource": "manual"
       },
       {
